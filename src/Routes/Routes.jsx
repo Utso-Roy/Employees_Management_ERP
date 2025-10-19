@@ -1,9 +1,8 @@
 import { createBrowserRouter } from "react-router";
+import Home from "../Components/Home/Home";
 export  const router = createBrowserRouter([
   {
     path: "/",
-    element: <div className="bg-green-500">Hello World
-    
-    </div>,
+    element:<Home></Home>
   },
 ]);
