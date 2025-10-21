@@ -1,9 +1,12 @@
 import React from 'react';
+import { Outlet } from 'react-router';
+import Sidebar from '../Components/Sidebar/Sidebar';
+
 
 const RootLayout = () => {
     return (
-        <div>
-            This is Root Layout
+        <div  >
+            <Sidebar></Sidebar>
         </div>
     );
 };
