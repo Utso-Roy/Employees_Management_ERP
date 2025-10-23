@@ -2,7 +2,6 @@ import { createBrowserRouter } from "react-router";
 import Home from "../Components/Home/Home";
 import RootLayout from "../Layout/RootLayout";
 import Error from "../Error/Error";
-import Sidebar from "../Components/Sidebar/Sidebar";
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -12,7 +11,8 @@ export const router = createBrowserRouter([
       {
         index: true,
         element : <Home></Home>,
-      },
+      }
+     
     ],
   },
 ]);
