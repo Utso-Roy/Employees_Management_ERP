@@ -1,7 +1,7 @@
 import React from "react";
 import { FaBell, FaSearch } from "react-icons/fa";
 
-const Home = () => {
+const Dashboard = () => {
   const dummyData = [
     { id: 1, name: "Utso Roy", email: "utso@example.com", role: "Admin" },
     { id: 2, name: "Naim", email: "naim@example.com", role: "User" },
@@ -76,4 +76,4 @@ const Home = () => {
   );
 };
 
-export default Home;
+export default Dashboard;

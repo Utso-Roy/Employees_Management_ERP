@@ -1,18 +1,36 @@
 import { createBrowserRouter } from "react-router";
-import Home from "../Components/Home/Home";
 import RootLayout from "../Layout/RootLayout";
 import Error from "../Error/Error";
+import DashboardLayout from "../Layout/DashboardLayout";
+import Dashboard from "../pages/Dashboard/Dashboard";
+import Login from "../Components/Login/Login";
+import Register from "../Components/Register/Register";
+
 export const router = createBrowserRouter([
   {
     path: "/",
-    element: <RootLayout></RootLayout>,
-    errorElement : <Error></Error>,
+    element: <RootLayout />,
+    errorElement: <Error />,
     children: [
       {
         index: true,
-        element : <Home></Home>,
-      }
-     
+        element: <Login />
+      },
+      {
+        path: "register", 
+        element: <Register />,
+      },
+    ],
+  },
+  {
+    path: "/dashboard",
+    element: <DashboardLayout />,
+    errorElement: <Error />,
+    children: [
+      {
+        index: true,
+        element: <Dashboard />,
+      },
     ],
   },
 ]);
