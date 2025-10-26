@@ -2,8 +2,12 @@ import React, { useState } from "react";
 import {
   FaBars,
   FaHome,
-  FaChartBar,
+  FaBoxOpen,
+  FaShoppingCart,
   FaUsers,
+  FaCalculator,
+  FaExchangeAlt,
+  FaChartLine,
   FaCog,
   FaSignOutAlt,
 } from "react-icons/fa";
@@ -14,9 +18,29 @@ const Sidebar = () => {
 
   const menuItems = [
     { icon: FaHome, label: "Dashboard", path: "/" },
-    { icon: FaChartBar, label: "Analytics", path: "/analytics" },
-    { icon: FaUsers, label: "Users", path: "/users" },
+
+    // Products / Inventory
+    { icon: FaBoxOpen, label: "Products", path: "/dashboard/products" },
+
+    // Employee Delivery
+    { icon: FaUsers, label: "Employee Delivery", path: "/employee-delivery" },
+
+    // Sales
+    { icon: FaShoppingCart, label: "Sales", path: "/sales" },
+
+    // Returns / Stock Update
+    { icon: FaExchangeAlt, label: "Returns / Stock", path: "/returns" },
+
+    // Accounting
+    { icon: FaCalculator, label: "Accounting", path: "/accounting" },
+
+    // Reports
+    { icon: FaChartLine, label: "Reports", path: "/reports" },
+
+    // Settings
     { icon: FaCog, label: "Settings", path: "/settings" },
+
+  
   ];
 
   return (
@@ -27,7 +51,9 @@ const Sidebar = () => {
     >
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b">
-        {open && <h1 className="font-bold text-xl text-indigo-600">Dashboard</h1>}
+        {open && (
+          <h1 className="font-bold text-xl text-indigo-600">Dashboard</h1>
+        )}
         <button
           onClick={() => setOpen(!open)}
           className="p-2 rounded-md hover:bg-gray-100"

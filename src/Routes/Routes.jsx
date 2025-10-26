@@ -5,6 +5,7 @@ import DashboardLayout from "../Layout/DashboardLayout";
 import Dashboard from "../pages/Dashboard/Dashboard";
 import Login from "../Components/Login/Login";
 import Register from "../Components/Register/Register";
+import Products from "../pages/Dashboard/Products";
 
 export const router = createBrowserRouter([
   {
@@ -31,6 +32,10 @@ export const router = createBrowserRouter([
         index: true,
         element: <Dashboard />,
       },
+      {
+        path: '/dashboard/products',
+        element: <Products></Products>
+      }
     ],
   },
 ]);

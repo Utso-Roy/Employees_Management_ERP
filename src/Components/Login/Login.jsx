@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { InputText } from "primereact/inputtext";
 import { Password } from "primereact/password";
 import { Button } from "primereact/button";
-import { Link, useNavigate } from "react-router"; 
+import { Link, useNavigate } from "react-router";
 
 const Login = () => {
   const [username, setUsername] = useState("");
@@ -26,7 +26,7 @@ const Login = () => {
     if (username === "admin" && password === "123456") {
       setTimeout(() => {
         setLoading(false);
-        navigate("/dashboard"); 
+        navigate("/dashboard");
       }, 1000);
     } else {
       setTimeout(() => {
@@ -60,12 +60,13 @@ const Login = () => {
         {error && <p className="text-red-500 text-center mb-4">{error}</p>}
 
         {/* Login Form */}
-        <form onSubmit={handleLogin} className="flex flex-col gap-4 sm:gap-6">
+        <form onSubmit={handleLogin} className="flex surface-card flex-col gap-4 sm:gap-6w-full surface-card shadow-3 py-4 px-5">
           {/* Username */}
           <InputText
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             placeholder="Username"
+            inputClassName ="w-full md:w-30rem"
             className="w-full border border-gray-300 rounded-lg px-3 py-3 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
           />
 
@@ -75,7 +76,13 @@ const Login = () => {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Password"
             toggleMask
-            inputClassName="w-full border border-gray-300 rounded-lg px-3 py-3 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+            // inputStyle={{width:370}}
+            // inputId="w-full"
+            // style={{width:'100%'}}
+            inputClassName="w-full md:w-30rem"
+            className="w-full mb-5"
+
+            // className="w-auto border border-gray-300 rounded-lg px-3 py-3 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
           />
 
           {/* Login Button */}
