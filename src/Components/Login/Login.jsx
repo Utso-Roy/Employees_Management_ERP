@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { InputText } from "primereact/inputtext";
-import { Password } from "primereact/password";
 import { Button } from "primereact/button";
 import { Link, useNavigate } from "react-router";
+import { FaEye, FaEyeSlash } from "react-icons/fa"; // react-icons for eye icon
 
 const Login = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false); // toggle state
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -60,30 +61,32 @@ const Login = () => {
         {error && <p className="text-red-500 text-center mb-4">{error}</p>}
 
         {/* Login Form */}
-        <form onSubmit={handleLogin} className="flex surface-card flex-col gap-4 sm:gap-6w-full surface-card shadow-3 py-4 px-5">
+        <form onSubmit={handleLogin} className="flex flex-col gap-4 sm:gap-6 w-full py-4 px-5">
           {/* Username */}
           <InputText
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             placeholder="Username"
-            inputClassName ="w-full md:w-30rem"
             className="w-full border border-gray-300 rounded-lg px-3 py-3 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
           />
 
-          {/* Password */}
-          <Password
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
-            toggleMask
-            // inputStyle={{width:370}}
-            // inputId="w-full"
-            // style={{width:'100%'}}
-            inputClassName="w-full md:w-30rem"
-            className="w-full mb-5"
-
-            // className="w-auto border border-gray-300 rounded-lg px-3 py-3 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
-          />
+          {/* Password with custom show/hide icon */}
+          <div className="relative w-full">
+            <InputText
+              value={password}
+              type={showPassword ? "text" : "password"}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password"
+              className="w-full border border-gray-300 rounded-lg px-3 py-3 pr-10 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+            />
+            {/* Eye icon */}
+            <span
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer text-gray-500"
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
+            </span>
+          </div>
 
           {/* Login Button */}
           <Button
@@ -96,10 +99,7 @@ const Login = () => {
 
           {/* Links */}
           <div className="flex flex-col sm:flex-row justify-between text-sm text-gray-500 mt-2 gap-2 sm:gap-0">
-            <a
-              href="#"
-              className="hover:text-indigo-500 transition text-center sm:text-left"
-            >
+            <a href="#" className="hover:text-indigo-500 transition text-center sm:text-left">
               Forgot Password?
             </a>
             <Link
