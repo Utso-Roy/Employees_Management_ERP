@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 import { InputText } from "primereact/inputtext";
-import { Password } from "primereact/password";
 import { Button } from "primereact/button";
-import { FileUpload } from "primereact/fileupload";
 import { Link } from "react-router";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -12,9 +11,10 @@ const Register = () => {
     username: "",
     password: "",
     confirmPassword: "",
-    image: null, 
+    image: null,
   });
 
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -25,7 +25,7 @@ const Register = () => {
 
   // handle image upload
   const handleImageUpload = (event) => {
-    const file = event.files[0];
+    const file = event.target.files[0];
     setFormData({ ...formData, image: file });
   };
 
@@ -78,7 +78,7 @@ const Register = () => {
         {error && <p className="text-red-500 text-center mb-4">{error}</p>}
 
         {/* Register Form */}
-        <form onSubmit={handleRegister} className="flex  flex-col gap-4 sm:gap-5">
+        <form onSubmit={handleRegister} className="flex flex-col gap-4 sm:gap-5">
           <InputText
             name="name"
             value={formData.name}
@@ -95,41 +95,32 @@ const Register = () => {
             className="w-full border border-gray-300 rounded-lg px-3 py-3 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
           />
 
-          <InputText
-            name="username"
-            value={formData.username}
-            onChange={handleChange}
-            placeholder="Username"
-            className="w-full border border-gray-300 rounded-lg px-3 py-3 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
-          />
+          {/* 👇 Password Field with Show/Hide Icon */}
+          <div className="relative">
+            <InputText
+              name="password"
+              type={showPassword ? "text" : "password"}
+              value={formData.password}
+              onChange={handleChange}
+              placeholder="Password"
+              className="w-full border border-gray-300 rounded-lg  px-3 py-3 pr-10 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-indigo-500"
+            >
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
+            </button>
+          </div>
 
-          <Password
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            placeholder="Password"
-            toggleMask
-            inputClassName="w-full border border-gray-300 rounded-lg px-3 py-3 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
-          />
-
-          <Password
-            name="confirmPassword"
-            value={formData.confirmPassword}
-            onChange={handleChange}
-            placeholder="Confirm Password"
-            toggleMask
-            inputClassName="w-full border border-gray-300 rounded-lg px-3 py-3 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
-          />
-
-          {/* 👇 Profile Image Upload */}
-          <FileUpload
-            mode="basic"
+          {/* Profile Image Upload */}
+          <input
+            type="file"
             name="image"
             accept="image/*"
-            customUpload
-            chooseLabel="Upload Profile Image"
-            onSelect={handleImageUpload}
-            className="w-full"
+            onChange={handleImageUpload}
+            className="w-full border border-gray-300 rounded-lg px-3 py-2"
           />
 
           <Button

@@ -11,36 +11,20 @@ import {
   FaCog,
   FaSignOutAlt,
 } from "react-icons/fa";
-import { Link } from "react-router";
+import { NavLink } from "react-router";
 
 const Sidebar = () => {
   const [open, setOpen] = useState(true);
 
   const menuItems = [
-    { icon: FaHome, label: "Dashboard", path: "/" },
-
-    // Products / Inventory
+    { icon: FaHome, label: "Dashboard", path: "/dashboard" },
     { icon: FaBoxOpen, label: "Products", path: "/dashboard/products" },
-
-    // Employee Delivery
     { icon: FaUsers, label: "Employee Delivery", path: "/employee-delivery" },
-
-    // Sales
     { icon: FaShoppingCart, label: "Sales", path: "/sales" },
-
-    // Returns / Stock Update
     { icon: FaExchangeAlt, label: "Returns / Stock", path: "/returns" },
-
-    // Accounting
     { icon: FaCalculator, label: "Accounting", path: "/accounting" },
-
-    // Reports
     { icon: FaChartLine, label: "Reports", path: "/reports" },
-
-    // Settings
     { icon: FaCog, label: "Settings", path: "/settings" },
-
-  
   ];
 
   return (
@@ -64,17 +48,23 @@ const Sidebar = () => {
 
       {/* Menu */}
       <nav className="flex-1 px-2 py-4 space-y-2">
-        {menuItems.map((item, index) => {
+        {menuItems.map((item) => {
           const Icon = item.icon;
           return (
-            <Link
+            <NavLink
               to={item.path}
-              key={index}
-              className="flex items-center w-full px-3 py-2 text-gray-700 rounded-lg hover:bg-indigo-100 hover:text-indigo-600 transition"
+              end
+              className={({ isActive }) =>
+                `flex items-center w-full px-3 py-2 rounded-lg transition ${
+                  isActive
+                    ? "bg-indigo-100 text-indigo-600 font-medium"
+                    : "text-gray-700 hover:bg-indigo-50 hover:text-indigo-600"
+                }`
+              }
             >
               <Icon className="text-lg" />
               {open && <span className="ml-3">{item.label}</span>}
-            </Link>
+            </NavLink>
           );
         })}
       </nav>
