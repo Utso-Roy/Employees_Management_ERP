@@ -12,7 +12,6 @@ import "primereact/resources/primereact.min.css";
 import "primeicons/primeicons.css";
 
 const Dashboard = () => {
-  // Dummy Summary Data
   const summary = [
     {
       title: "Total Products",
@@ -40,7 +39,6 @@ const Dashboard = () => {
     },
   ];
 
-  // Dummy Transaction Table Data
   const transactions = [
     {
       id: 1,
@@ -84,9 +82,9 @@ const Dashboard = () => {
   );
 
   return (
-    <div className="p-6 bg-gradient-to-br from-slate-50 to-slate-200 min-h-screen">
+    <div className=" bg-gradient-to-br from-slate-50 to-slate-200 relative">
       {/* Header */}
-      <header className="flex items-center justify-between bg-white/80 backdrop-blur-md shadow-lg px-6 py-4 rounded-2xl mb-8">
+      <header className="flex items-center sticky top-0 z-50 justify-between bg-white/80 backdrop-blur-md shadow-lg px-6 py-4 rounded-xl mb-6">
         <div className="flex items-center gap-3">
           <FaSearch className="text-gray-500" />
           <InputText

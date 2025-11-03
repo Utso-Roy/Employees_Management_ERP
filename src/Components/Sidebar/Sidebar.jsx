@@ -40,7 +40,7 @@ const Sidebar = () => {
         )}
         <button
           onClick={() => setOpen(!open)}
-          className="p-2 rounded-md hover:bg-gray-100"
+          className="p-2 rounded-md cursor-pointer hover:bg-gray-100"
         >
           <FaBars size={18} />
         </button>
