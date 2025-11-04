@@ -36,7 +36,7 @@ const Sidebar = () => {
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b">
         {open && (
-          <h1 className="font-bold text-xl text-indigo-600">Dashboard</h1>
+          <h1 className="font-bold text-xl text-[#6679E0]">Dashboard</h1>
         )}
         <button
           onClick={() => setOpen(!open)}
@@ -57,8 +57,8 @@ const Sidebar = () => {
               className={({ isActive }) =>
                 `flex items-center w-full px-3 py-2 rounded-lg transition ${
                   isActive
-                    ? "bg-indigo-100 text-indigo-600 font-medium"
-                    : "text-gray-700 hover:bg-indigo-50 hover:text-indigo-600"
+                    ? "bg-indigo-100 text-[#6679E0] font-medium"
+                    : "text-gray-700 hover:bg-indigo-50 hover:text-[#6679E0]"
                 }`
               }
             >

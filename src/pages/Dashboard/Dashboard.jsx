@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext, useState } from "react";
 import { Card } from "primereact/card";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
@@ -6,12 +6,35 @@ import { InputText } from "primereact/inputtext";
 import { Avatar } from "primereact/avatar";
 import { Badge } from "primereact/badge";
 import { FaBell, FaSearch } from "react-icons/fa";
+import { AuthContext } from "../../context/AuthContext";
+import { Link, useNavigate } from "react-router";
+import { toast } from "react-toastify";
 
-import "primereact/resources/themes/lara-light-indigo/theme.css";
-import "primereact/resources/primereact.min.css";
-import "primeicons/primeicons.css";
 
 const Dashboard = () => {
+
+
+  const { user,logOut,setUser } = useContext(AuthContext)
+  const navigate = useNavigate()
+  
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+  const handleToggleDropdown = () => {
+    setIsDropdownOpen(!isDropdownOpen);
+  };
+
+  const handleLogout = () => {
+ logOut()
+      .then(() => {
+        setUser(null);
+        toast.success("Logged out successfully");
+        navigate('/')
+      })
+      .catch((error) => {
+        toast.error("Logout failed: " + error.message);
+      });
+
+  };
   const summary = [
     {
       title: "Total Products",
@@ -74,6 +97,8 @@ const Dashboard = () => {
     },
   ];
 
+  console.log(user)
+
   const statusBodyTemplate = (rowData) => (
     <Badge
       value={rowData.status}
@@ -85,18 +110,56 @@ const Dashboard = () => {
     <div className=" bg-gradient-to-br from-slate-50 to-slate-200 relative">
       {/* Header */}
       <header className="flex items-center sticky top-0 z-50 justify-between bg-white/80 backdrop-blur-md shadow-lg px-6 py-4 rounded-xl mb-6">
-        <div className="flex items-center gap-3">
-          <FaSearch className="text-gray-500" />
-          <InputText
-            placeholder="Search..."
-            className="border-none bg-transparent outline-none focus:ring-0"
-          />
+      <div className="flex items-center gap-3">
+        <FaSearch className="text-gray-500" />
+        <InputText
+          placeholder="Search..."
+          className="border-none bg-transparent outline-none focus:ring-0"
+        />
+      </div>
+
+      {/*  Notification + Avatar */}
+      <div className="relative flex items-center gap-4">
+        <FaBell className="text-gray-600 text-xl cursor-pointer" />
+
+        {/*  Avatar */}
+        <div className="relative">
+          <div
+            className="cursor-pointer"
+            onClick={handleToggleDropdown}
+          >
+            <Avatar
+              size="large"
+              image={user?.photoURL || 'https://i.ibb.co.com/XPkbcLt/photo.png'}
+              shape="circle"
+            />
+          </div>
+
+          {/* Dropdown Menu */}
+          {isDropdownOpen && (
+            <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-100">
+              <ul className="py-2 text-gray-700">
+                  <Link to='/dashboard/profile'>
+                  
+                   <li className="px-4 py-2 hover:bg-gray-100 cursor-pointer">
+                  Profile
+                </li>
+                  </Link>
+                <li className="px-4 py-2 hover:bg-gray-100 cursor-pointer">
+                  Settings
+                </li>
+                <li
+                  className="px-4 py-2 hover:bg-red-100 text-red-600 cursor-pointer"
+                  onClick={handleLogout}
+                >
+                  Logout
+                </li>
+              </ul>
+            </div>
+          )}
         </div>
-        <div className="flex items-center gap-4">
-          <FaBell className="text-gray-600 text-xl cursor-pointer" />
-          <Avatar image="https://i.pravatar.cc/40" shape="circle" />
-        </div>
-      </header>
+      </div>
+    </header>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
