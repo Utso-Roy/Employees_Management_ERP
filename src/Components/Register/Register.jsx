@@ -165,8 +165,8 @@ const Register = () => {
             <p>
               Already have an account?{" "}
               <Link
-                to="/login"
-                className="text-indigo-600 font-semibold hover:underline"
+                to="/"
+                className="text-[#6679E0] font-semibold hover:underline"
               >
                 Login
               </Link>
