@@ -1,16 +1,20 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { InputText } from "primereact/inputtext";
 import { Button } from "primereact/button";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { AuthContext } from "../../context/AuthContext";
+import { toast } from "react-toastify";
+import { updateProfile } from "firebase/auth";
 
 const Register = () => {
+  const { signUp } = useContext(AuthContext);
+  const navigate = useNavigate()
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    username: "",
     password: "",
-    confirmPassword: "",
     image: null,
   });
 
@@ -18,40 +22,65 @@ const Register = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // handle input change
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // handle image upload
-  const handleImageUpload = (event) => {
-    const file = event.target.files[0];
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
     setFormData({ ...formData, image: file });
   };
 
-  // handle form submit
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
     setError("");
 
-    const { name, email, username, password, confirmPassword, image } = formData;
+    const { name, email, password, image } = formData;
 
-    if (!name || !email || !username || !password || !confirmPassword || !image) {
+    if (!name || !email || !password || !image) {
       setError("Please fill out all fields including profile image!");
       return;
     }
 
-    if (password !== confirmPassword) {
-      setError("Passwords do not match!");
-      return;
-    }
-
     setLoading(true);
-    setTimeout(() => {
+
+    try {
+      const imageData = new FormData();
+      imageData.append("image", image);
+
+      const res = await fetch(
+        `https://api.imgbb.com/1/upload?key=a2bba992df1aac5264ec036018c2438b`,
+        {
+          method: "POST",
+          body: imageData,
+        }
+      );
+
+      const imgData = await res.json();
+
+      if (!imgData.success) {
+        throw new Error("Image upload failed!");
+      }
+
+      const imageURL = imgData.data.url;
+
+      const userCredential = await signUp(email, password);
+      const currentUser = userCredential.user;
+
+      await updateProfile(currentUser, {
+        displayName: name,
+        photoURL: imageURL,
+      });
+
+      toast.success("Registration successful!");
+      navigate('/dashboard')
+    } catch (err) {
+      console.error(err);
+      setError(err.message);
+      toast.error("Registration failed!");
+    } finally {
       setLoading(false);
-      alert("Registration successful!");
-      console.log("Form Data:", formData);
-    }, 1000);
+    }
   };
 
   return (
@@ -66,7 +95,6 @@ const Register = () => {
           />
         </div>
 
-        {/* Heading */}
         <h2 className="text-2xl sm:text-3xl font-bold text-center text-gray-800 mb-4 sm:mb-6">
           Create Your Account
         </h2>
@@ -74,11 +102,12 @@ const Register = () => {
           Join us and start your journey today!
         </p>
 
-        {/* Show error */}
         {error && <p className="text-red-500 text-center mb-4">{error}</p>}
 
-        {/* Register Form */}
-        <form onSubmit={handleRegister} className="flex flex-col gap-4 sm:gap-5">
+        <form
+          onSubmit={handleRegister}
+          className="flex flex-col gap-4 sm:gap-5"
+        >
           <InputText
             name="name"
             value={formData.name}
@@ -95,7 +124,7 @@ const Register = () => {
             className="w-full border border-gray-300 rounded-lg px-3 py-3 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
           />
 
-          {/* 👇 Password Field with Show/Hide Icon */}
+          {/* Password Field */}
           <div className="relative">
             <InputText
               name="password"
@@ -103,7 +132,7 @@ const Register = () => {
               value={formData.password}
               onChange={handleChange}
               placeholder="Password"
-              className="w-full border border-gray-300 rounded-lg  px-3 py-3 pr-10 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+              className="w-full border border-gray-300 rounded-lg px-3 py-3 pr-10 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
             />
             <button
               type="button"
@@ -115,7 +144,8 @@ const Register = () => {
           </div>
 
           {/* Profile Image Upload */}
-          <input
+                    <InputText
+
             type="file"
             name="image"
             accept="image/*"
@@ -131,12 +161,11 @@ const Register = () => {
             disabled={loading}
           />
 
-          {/* Links */}
           <div className="flex justify-center text-sm text-gray-500 mt-2">
             <p>
               Already have an account?{" "}
               <Link
-                to="/"
+                to="/login"
                 className="text-indigo-600 font-semibold hover:underline"
               >
                 Login
