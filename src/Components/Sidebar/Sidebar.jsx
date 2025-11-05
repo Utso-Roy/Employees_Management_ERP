@@ -19,12 +19,11 @@ const Sidebar = () => {
   const menuItems = [
     { icon: FaHome, label: "Dashboard", path: "/dashboard" },
     { icon: FaBoxOpen, label: "Products", path: "/dashboard/products" },
-    { icon: FaUsers, label: "Employee Delivery", path: "/employee-delivery" },
-    { icon: FaShoppingCart, label: "Sales", path: "/sales" },
-    { icon: FaExchangeAlt, label: "Returns / Stock", path: "/returns" },
-    { icon: FaCalculator, label: "Accounting", path: "/accounting" },
-    { icon: FaChartLine, label: "Reports", path: "/reports" },
-    { icon: FaCog, label: "Settings", path: "/settings" },
+    { icon: FaUsers, label: "Employee Delivery", path: "/dashboard/employeeDelivery" },
+    { icon: FaShoppingCart, label: "Sales", path: "/dashboard/sales" },
+    { icon: FaExchangeAlt, label: "Returns / Stock", path: "/dashboard/returns" },
+    { icon: FaCalculator, label: "Accounting", path: "/dashboard/accounting" },
+    { icon: FaChartLine, label: "Reports", path: "/dashboard/reports" },
   ];
 
   return (

@@ -7,6 +7,11 @@ import Login from "../Components/Login/Login";
 import Register from "../Components/Register/Register";
 import Products from "../pages/Dashboard/Products";
 import Profile from "../pages/Profile/Profile";
+import EmployeeDelivery from "../pages/Dashboard/EmployeeDelivery";
+import Sales from "../pages/Dashboard/Sales";
+import Returns from "../pages/Dashboard/Returns";
+import Accounting from "../pages/Dashboard/Accounting";
+import Reports from "../pages/Dashboard/Reports";
 
 export const router = createBrowserRouter([
   {
@@ -40,6 +45,28 @@ export const router = createBrowserRouter([
       {
         path: '/dashboard/profile',
         element: <Profile></Profile>
+      },
+      {
+        path: '/dashboard/employeeDelivery',
+        element: <EmployeeDelivery></EmployeeDelivery>
+      },
+      {
+        path: '/dashboard/sales',
+        element: <Sales></Sales>
+      },
+      {
+        path: '/dashboard/returns',
+        element: <Returns></Returns>
+      }
+      ,
+      {
+        path: '/dashboard/accounting',
+        element: <Accounting></Accounting>
+      }
+      ,
+      {
+        path: '/dashboard/reports',
+        element: <Reports></Reports>
       }
     ],
   },
