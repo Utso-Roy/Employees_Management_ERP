@@ -17,101 +17,135 @@ const AddProducts = () => {
   });
 
   const categories = [
-    { label: "Rice", value: "Rice" },
-    { label: "Oil", value: "Oil" },
-    { label: "Grocery", value: "Grocery" },
-    { label: "Spices", value: "Spices" },
+    { label: "চাল", value: "Rice" },
+    { label: "তেল", value: "Oil" },
+    { label: "মুদি", value: "Grocery" },
+    { label: "মশলা", value: "Spices" },
   ];
 
   const handleChange = (e, field) => {
     setProduct({ ...product, [field]: e.value ?? e.target.value });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log("Product Added:", product);
+  const handleSubmit = () => {
+    console.log("পণ্য যোগ করা হয়েছে:", product);
+    alert("পণ্য সফলভাবে যোগ করা হয়েছে!");
   };
 
   return (
-    <div className="p-6 bg-gray-100 min-h-screen flex justify-center items-start">
-      <div className="w-full max-w-4xl bg-white p-8 rounded-2xl shadow-xl">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6 text-center">
-          Add Product
-        </h1>
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className="min-h-screen bg-gradient-to-br noto-sans from-blue-50 via-indigo-50 to-purple-50 p-6 flex justify-center items-start">
+      <div className="w-full max-w-4xl bg-white p-8 rounded-3xl shadow-2xl border border-gray-100">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div className="inline-block p-3 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl mb-4">
+            <i className="pi pi-shopping-cart text-white text-4xl"></i>
+          </div>
+          <h1 className="text-4xl font-bold text-gray-800 mb-2">
+            পণ্য যোগ করুন
+          </h1>
+          <p className="text-gray-500">নতুন পণ্যের তথ্য পূরণ করুন</p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           
           {/* Product Name */}
           <div className="flex flex-col">
-            <label className="mb-1 text-gray-600 font-medium">Product Name</label>
+            <label className="mb-2 text-gray-700 font-semibold flex items-center">
+              <i className="pi pi-tag mr-2 text-blue-500"></i>
+              পণ্যের নাম
+            </label>
             <InputText
               value={product.name}
               onChange={(e) => handleChange(e, "name")}
-              placeholder="Enter Product Name"
-              className="w-full border border-gray-300 rounded-lg p-3 focus:border-blue-500 focus:ring focus:ring-blue-200 transition"
+              placeholder="পণ্যের নাম লিখুন"
+              className="w-full border-2 border-gray-200 rounded-xl p-3 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
             />
           </div>
 
           {/* Category */}
           <div className="flex flex-col">
-            <label className="mb-1 text-gray-600 font-medium">Category</label>
+            <label className="mb-2 text-gray-700 font-semibold flex items-center">
+              <i className="pi pi-list mr-2 text-blue-500"></i>
+              ক্যাটাগরি
+            </label>
             <Dropdown
               value={product.category}
               options={categories}
               onChange={(e) => handleChange(e, "category")}
-              placeholder="Select Category"
-              className="w-full border border-gray-300 rounded-lg p-2 focus:border-blue-500 focus:ring focus:ring-blue-200 transition"
+              placeholder="ক্যাটাগরি নির্বাচন করুন"
+              className="w-full border-2 border-gray-200 rounded-xl focus:border-blue-500 transition-all"
             />
           </div>
 
           {/* Total Cartons */}
           <div className="flex flex-col">
-            <label className="mb-1 text-gray-600 font-medium">Total Cartons</label>
+            <label className="mb-2 text-gray-700 font-semibold flex items-center">
+              <i className="pi pi-box mr-2 text-blue-500"></i>
+              মোট কার্টন
+            </label>
             <InputNumber
               value={product.totalCartons}
               onValueChange={(e) => handleChange(e, "totalCartons")}
-              placeholder="Total Cartons"
-              className="w-full border border-gray-300 rounded-lg p-3 focus:border-blue-500 focus:ring focus:ring-blue-200 transition"
+              placeholder="মোট কার্টন সংখ্যা"
+              className="w-full    focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
               min={0}
             />
           </div>
 
           {/* Pieces per Carton */}
           <div className="flex flex-col">
-            <label className="mb-1 text-gray-600 font-medium">Pieces per Carton</label>
+            <label className="mb-2 text-gray-700 font-semibold flex items-center">
+              <i className="pi pi-clone mr-2 text-blue-500"></i>
+              প্রতি কার্টনে পিস
+            </label>
             <InputNumber
               value={product.piecesPerCarton}
               onValueChange={(e) => handleChange(e, "piecesPerCarton")}
-              placeholder="Pieces per Carton"
-              className="w-full border border-gray-300 rounded-lg p-3 focus:border-blue-500 focus:ring focus:ring-blue-200 transition"
+              placeholder="প্রতি কার্টনে পিস সংখ্যা"
+              className="w-full  focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
               min={0}
             />
           </div>
 
           {/* Price per Carton */}
-          <div className="flex flex-col">
-            <label className="mb-1 text-gray-600 font-medium">Price per Carton</label>
+          <div className="flex flex-col md:col-span-2">
+            <label className="mb-2 text-gray-700 font-semibold flex items-center">
+              <i className="pi pi-money-bill mr-2 text-blue-500"></i>
+              প্রতি কার্টনের মূল্য
+            </label>
             <InputNumber
               value={product.pricePerCarton}
               onValueChange={(e) => handleChange(e, "pricePerCarton")}
-              placeholder="Price per Carton"
-              className="w-full border border-gray-300 rounded-lg p-3 focus:border-blue-500 focus:ring focus:ring-blue-200 transition"
+              placeholder="প্রতি কার্টনের মূল্য"
+              className="w-full focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
               min={0}
               mode="currency"
-              currency="USD"
+              currency="BDT"
+              locale="bn-BD"
             />
           </div>
 
-          {/* Submit Button Full Width */}
-          <div className="md:col-span-2">
+          {/* Submit Button */}
+          <div className="md:col-span-2 mt-4">
             <Button
-              type="submit"
-              label="Add Product"
-              icon="pi pi-check"
-              className="w-full !bg-[#6679E0] hover:from-blue-600 hover:bg-[#6176ed] text-white font-semibold py-3 rounded-lg transition"
+              onClick={handleSubmit}
+              label="পণ্য যোগ করুন"
+              icon="pi pi-check-circle"
+              className="w-full !bg-[#6679e0] hover:!from-blue-600 hover:!to-indigo-700 text-white font-bold py-4 rounded-xl transition-all transform hover:scale-[1.02] shadow-lg hover:shadow-xl"
             />
           </div>
 
-        </form>
+        </div>
+
+        {/* Summary Card */}
+        {product.totalCartons && product.piecesPerCarton && (
+          <div className="mt-6 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border-2 border-blue-200">
+            <p className="text-gray-700 font-semibold text-center">
+              <i className="pi pi-info-circle mr-2 text-blue-500"></i>
+              মোট পিস: <span className="text-blue-600 text-xl">{product.totalCartons * product.piecesPerCarton}</span>
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
