@@ -69,11 +69,8 @@ export const router = createBrowserRouter([
         path: '/dashboard/reports',
         element: <Reports></Reports>
       }
-      ,
-      {
-        path: '/dashboard/addProducts',
-        element: <AddProducts></AddProducts>
-      }
+      
+     
     ],
   },
 ]);

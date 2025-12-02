@@ -25,7 +25,6 @@ const Sidebar = () => {
     { icon: FaExchangeAlt, label: "Returns / Stock", path: "/dashboard/returns" },
     { icon: FaCalculator, label: "Accounting", path: "/dashboard/accounting" },
     { icon: FaChartLine, label: "Reports", path: "/dashboard/reports" },
-    { icon: FaPlus, label: "Add Products", path: "/dashboard/addProducts" },
   ];
 
   return (
