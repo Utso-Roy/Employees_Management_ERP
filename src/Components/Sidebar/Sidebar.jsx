@@ -71,7 +71,7 @@ const Sidebar = () => {
 
       {/* Logout */}
       <div className="p-4 border-t">
-        <button className="flex items-center text-gray-700 hover:text-red-500 transition">
+        <button className="flex items-center cursor-pointer text-gray-700 hover:text-red-500 transition">
           <FaSignOutAlt />
           {open && <span className="ml-3">Logout</span>}
         </button>
