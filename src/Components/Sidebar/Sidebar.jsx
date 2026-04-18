@@ -69,7 +69,6 @@ const Sidebar = () => {
         })}
       </nav>
 
-      {/* Logout */}
       <div className="p-4 border-t">
         <button className="flex items-center cursor-pointer text-gray-700 hover:text-red-500 transition">
           <FaSignOutAlt />
