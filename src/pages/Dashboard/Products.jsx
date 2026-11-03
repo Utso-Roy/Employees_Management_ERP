@@ -101,7 +101,6 @@ const Products = () => {
     }
 
     if (isEditing) {
-      // Edit existing product
       setProducts(
         products.map((p) => (p.id === currentProduct.id ? currentProduct : p))
       );
@@ -123,7 +122,6 @@ const Products = () => {
     resetForm();
   };
 
-  // Delete Product
   const handleDeleteProduct = (productId) => {
     if (window.confirm("আপনি কি নিশ্চিত এই পণ্যটি মুছে ফেলতে চান?")) {
       setProducts(products.filter((p) => p.id !== productId));
@@ -177,7 +175,6 @@ const Products = () => {
     );
   };
 
-  // Calculate total statistics
   const totalProducts = products.length;
   const totalCartons = products.reduce((sum, p) => sum + p.totalCartons, 0);
   const totalPieces = products.reduce(

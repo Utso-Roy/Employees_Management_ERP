@@ -89,8 +89,8 @@ const Register = () => {
         {/* Logo */}
         <div className="flex justify-center mb-6">
           <img
-            src="https://i.ibb.co/0Wjv7Cx/bkash.png"
-            alt="Store Logo"
+            src="https://i.ibb.co.com/GQtN1zh9/Tuntun-Store-Hold-Seller-Logo.png"
+            alt="Tuntun Store"
             className="h-16 w-16 sm:h-20 sm:w-20 object-contain"
           />
         </div>
