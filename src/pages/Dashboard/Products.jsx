@@ -1,3 +1,6 @@
+import { Boxes, Check, Layers3, Package, Pencil, Plus, Trash2, Wallet, X } from "lucide-react";
+import { MetricCard, PageHeader, TableRegion } from "../../Components/Presentation";
+import { toast } from "react-toastify";
 import React, { useState } from "react";
 import { InputText } from "primereact/inputtext";
 import { DataTable } from "primereact/datatable";
@@ -67,6 +70,7 @@ const Products = () => {
     },
   ]);
 
+  const [formError, setFormError] = useState("");
   const [showDialog, setShowDialog] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [currentProduct, setCurrentProduct] = useState({
@@ -96,7 +100,7 @@ const Products = () => {
       !currentProduct.piecesPerCarton ||
       !currentProduct.pricePerCarton
     ) {
-      alert("সব তথ্য পূরণ করুন!");
+      setFormError("সব তথ্য পূরণ করুন!");
       return;
     }
 
@@ -104,7 +108,7 @@ const Products = () => {
       setProducts(
         products.map((p) => (p.id === currentProduct.id ? currentProduct : p))
       );
-      alert("পণ্য আপডেট হয়েছে!");
+      toast.success("পণ্য আপডেট হয়েছে!");
     } else {
       // Add new product
       const newProduct = {
@@ -115,7 +119,7 @@ const Products = () => {
         pricePerCarton: parseInt(currentProduct.pricePerCarton),
       };
       setProducts([...products, newProduct]);
-      alert("নতুন পণ্য যোগ হয়েছে!");
+      toast.success("নতুন পণ্য যোগ হয়েছে!");
     }
 
     setShowDialog(false);
@@ -125,12 +129,13 @@ const Products = () => {
   const handleDeleteProduct = (productId) => {
     if (window.confirm("আপনি কি নিশ্চিত এই পণ্যটি মুছে ফেলতে চান?")) {
       setProducts(products.filter((p) => p.id !== productId));
-      alert("পণ্য মুছে ফেলা হয়েছে!");
+      toast.success("পণ্য মুছে ফেলা হয়েছে!");
     }
   };
 
   // Edit Product
   const handleEditProduct = (product) => {
+    setFormError("");
     setCurrentProduct(product);
     setIsEditing(true);
     setShowDialog(true);
@@ -138,6 +143,7 @@ const Products = () => {
 
   // Reset Form
   const resetForm = () => {
+    setFormError("");
     setCurrentProduct({
       id: null,
       name: "",
@@ -147,6 +153,11 @@ const Products = () => {
       pricePerCarton: "",
     });
     setIsEditing(false);
+  };
+
+  const closeDialog = () => {
+    setShowDialog(false);
+    resetForm();
   };
 
   // Open Add Dialog
@@ -160,16 +171,16 @@ const Products = () => {
     return (
       <div className="flex gap-2">
         <Button
-          icon="pi pi-pencil"
-          className="p-button-rounded p-button-success p-button-sm"
+          icon={<Pencil size={16} aria-hidden="true" />}
+          className="button secondary"
           onClick={() => handleEditProduct(rowData)}
-          tooltip="সম্পাদনা করুন"
+          aria-label="পণ্য সম্পাদনা করুন" title="সম্পাদনা করুন"
         />
         <Button
-          icon="pi pi-trash"
-          className="p-button-rounded p-button-danger p-button-sm"
+          icon={<Trash2 size={16} aria-hidden="true" />}
+          className="button danger"
           onClick={() => handleDeleteProduct(rowData.id)}
-          tooltip="মুছে ফেলুন"
+          aria-label="পণ্য মুছে ফেলুন" title="মুছে ফেলুন"
         />
       </div>
     );
@@ -187,195 +198,151 @@ const Products = () => {
   );
 
   return (
-    <div className="p-4 bg-gray-50 min-h-screen">
-      {/* Header with Add Button */}
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-800">পণ্য ব্যবস্থাপনা</h1>
-          <p className="text-gray-600 mt-1">সকল পণ্যের তালিকা ও হিসাব</p>
-        </div>
-        <Button
-          label="নতুন পণ্য যোগ করুন"
-          icon="pi pi-plus"
-          className="p-button-success"
-          onClick={openAddDialog}
-        />
-      </div>
-
-      {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-6 rounded-lg shadow-lg">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-blue-100 text-sm font-medium">মোট পণ্য</p>
-              <p className="text-3xl font-bold mt-2">{totalProducts}</p>
-            </div>
-            <i className="pi pi-box text-4xl text-blue-200"></i>
-          </div>
-        </div>
-        <div className="bg-gradient-to-r from-purple-500 to-purple-600 text-white p-6 rounded-lg shadow-lg">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-purple-100 text-sm font-medium">মোট কার্টন</p>
-              <p className="text-3xl font-bold mt-2">{totalCartons}</p>
-            </div>
-            <i className="pi pi-shopping-cart text-4xl text-purple-200"></i>
-          </div>
-        </div>
-        <div className="bg-gradient-to-r from-green-500 to-green-600 text-white p-6 rounded-lg shadow-lg">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-green-100 text-sm font-medium">মোট পিস</p>
-              <p className="text-3xl font-bold mt-2">{totalPieces}</p>
-            </div>
-            <i className="pi pi-th-large text-4xl text-green-200"></i>
-          </div>
-        </div>
-        <div className="bg-gradient-to-r from-orange-500 to-orange-600 text-white p-6 rounded-lg shadow-lg">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-orange-100 text-sm font-medium">মোট মূল্য</p>
-              <p className="text-3xl font-bold mt-2">
-                ৳{totalValue.toLocaleString()}
-              </p>
-            </div>
-            <i className="pi pi-money-bill text-4xl text-orange-200"></i>
-          </div>
-        </div>
+    <div lang="bn">
+      <PageHeader title="পণ্য ব্যবস্থাপনা" description="সকল পণ্যের তালিকা ও হিসাব" actions={
+        <Button className="button" label="নতুন পণ্য যোগ করুন" icon={<Plus size={16} aria-hidden="true" />} onClick={openAddDialog} />
+      } />
+      <div className="metrics-grid">
+        <MetricCard label="মোট পণ্য" value={totalProducts} icon={<Package />} />
+        <MetricCard label="মোট কার্টন" value={totalCartons} icon={<Boxes />} />
+        <MetricCard label="মোট পিস" value={totalPieces} icon={<Layers3 />} />
+        <MetricCard label="মোট মূল্য" value={"৳" + totalValue.toLocaleString()} icon={<Wallet />} />
       </div>
 
       {/* Search Bar */}
-      <div className="mb-4">
-        <span className="p-input-icon-left w-full md:w-96">
+      <div className="table-toolbar">
+        <h2 className="section-heading">পণ্যের তালিকা</h2>
+        <span className="w-full sm:w-80">
           <InputText
-            placeholder="পণ্য খুঁজুন..."
+            aria-label="পণ্য খুঁজুন" placeholder="পণ্য খুঁজুন…"
             value={globalFilter}
             onChange={(e) => setGlobalFilter(e.target.value)}
-            className="w-full"
+            className="field w-full"
           />
         </span>
       </div>
 
       {/* Product Table */}
-      <div className="bg-white rounded-xl shadow-lg">
-        <DataTable
-          value={products}
-          paginator
-          rows={10}
-          rowsPerPageOptions={[5, 10, 20, 50]}
-          globalFilter={globalFilter}
-          emptyMessage="কোন পণ্য পাওয়া যায়নি"
-          className="min-w-full"
-          stripedRows
-        >
-          <Column
-            field="id"
-            header="আইডি"
-            sortable
-            style={{ width: "5%" }}
-          ></Column>
-          <Column
-            field="name"
-            header="পণ্যের নাম"
-            sortable
-            style={{ width: "15%" }}
-          ></Column>
-          <Column
-            field="category"
-            header="ক্যাটাগরি"
-            sortable
-            style={{ width: "10%" }}
-          ></Column>
-          <Column
-            field="totalCartons"
-            header="মোট কার্টন"
-            sortable
-            style={{ width: "10%" }}
-          ></Column>
-          <Column
-            header="প্রতি কার্টনে পিস"
-            field="piecesPerCarton"
-            sortable
-            style={{ width: "12%" }}
-          ></Column>
-          <Column
-            header="মোট পিস"
-            body={(rowData) =>
-              (rowData.totalCartons * rowData.piecesPerCarton).toLocaleString()
-            }
-            sortable
-            style={{ width: "10%" }}
-          ></Column>
-          <Column
-            field="pricePerCarton"
-            header="প্রতি কার্টনের দাম"
-            body={(rowData) => `৳${rowData.pricePerCarton.toLocaleString()}`}
-            sortable
-            style={{ width: "12%" }}
-          ></Column>
-          <Column
-            header="প্রতি পিসের দাম"
-            body={(rowData) =>
-              `৳${(rowData.pricePerCarton / rowData.piecesPerCarton).toFixed(
-                2
-              )}`
-            }
-            sortable
-            style={{ width: "12%" }}
-          ></Column>
-          <Column
-            header="মোট মূল্য"
-            body={(rowData) =>
-              `৳${(
-                rowData.totalCartons * rowData.pricePerCarton
-              ).toLocaleString()}`
-            }
-            sortable
-            style={{ width: "12%" }}
-          ></Column>
-          <Column
-            header="অ্যাকশন"
-            body={actionBodyTemplate}
-            style={{ width: "8%" }}
-          ></Column>
-        </DataTable>
+      <div className="panel">
+        <TableRegion label="পণ্যের তালিকা">
+          <DataTable tableStyle={{ minWidth: "900px" }}
+            value={products}
+            paginator
+            paginatorTemplate="PrevPageLink PageLinks NextPageLink RowsPerPageDropdown"
+            rows={10}
+            rowsPerPageOptions={[5, 10, 20, 50]}
+            globalFilter={globalFilter}
+            emptyMessage="কোন পণ্য পাওয়া যায়নি"
+            className="min-w-full"
+            stripedRows
+          >
+            <Column
+              field="id"
+              header="আইডি"
+              sortable
+              style={{ width: "5%" }}
+            ></Column>
+            <Column
+              field="name"
+              header="পণ্যের নাম"
+              sortable
+              style={{ width: "15%" }}
+            ></Column>
+            <Column
+              field="category"
+              header="ক্যাটাগরি"
+              sortable
+              style={{ width: "10%" }}
+            ></Column>
+            <Column
+              field="totalCartons" className="numeric"
+              header="মোট কার্টন"
+              sortable
+              style={{ width: "10%" }}
+            ></Column>
+            <Column
+              header="প্রতি কার্টনে পিস" className="numeric"
+              field="piecesPerCarton"
+              sortable
+              style={{ width: "12%" }}
+            ></Column>
+            <Column
+              header="মোট পিস" className="numeric"
+              body={(rowData) =>
+                (rowData.totalCartons * rowData.piecesPerCarton).toLocaleString()
+              }
+              sortable
+              style={{ width: "10%" }}
+            ></Column>
+            <Column
+              field="pricePerCarton" className="numeric"
+              header="প্রতি কার্টনের দাম"
+              body={(rowData) => `৳${rowData.pricePerCarton.toLocaleString()}`}
+              sortable
+              style={{ width: "12%" }}
+            ></Column>
+            <Column
+              header="প্রতি পিসের দাম" className="numeric"
+              body={(rowData) =>
+                `৳${(rowData.pricePerCarton / rowData.piecesPerCarton).toFixed(
+                  2
+                )}`
+              }
+              sortable
+              style={{ width: "12%" }}
+            ></Column>
+            <Column
+              header="মোট মূল্য" className="numeric"
+              body={(rowData) =>
+                `৳${(
+                  rowData.totalCartons * rowData.pricePerCarton
+                ).toLocaleString()}`
+              }
+              sortable
+              style={{ width: "12%" }}
+            ></Column>
+            <Column
+              header="অ্যাকশন"
+              className="table-actions"
+              body={actionBodyTemplate}
+              style={{ width: "8%" }}
+            ></Column>
+          </DataTable>
+        </TableRegion>
       </div>
 
       {/* Add/Edit Product Dialog */}
       <Dialog
         header={isEditing ? "পণ্য সম্পাদনা করুন" : "নতুন পণ্য যোগ করুন"}
         visible={showDialog}
-        style={{ width: "500px" }}
-        onHide={() => {
-          setShowDialog(false);
-          resetForm();
-        }}
+        className="workflow-dialog" lang="bn" modal blockScroll style={{ width: "35rem" }}
+        onHide={closeDialog}
         footer={
-          <div>
+          <div className="dialog-actions">
             <Button
               label="বাতিল"
-              icon="pi pi-times"
-              onClick={() => {
-                setShowDialog(false);
-                resetForm();
-              }}
-              className="p-button-text"
+              icon={<X size={16} aria-hidden="true" />}
+              type="button"
+              onClick={closeDialog}
+              className="button secondary"
             />
             <Button
               label={isEditing ? "আপডেট করুন" : "সংরক্ষণ করুন"}
-              icon="pi pi-check"
-              onClick={handleSaveProduct}
-              className="p-button-success"
+              icon={<Check size={16} aria-hidden="true" />}
+              type="submit"
+              form="product-form"
+              className="button"
             />
           </div>
         }
       >
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+        <form id="product-form" className="space-y-4" noValidate onSubmit={(event) => { event.preventDefault(); handleSaveProduct(); }}>
+          {formError && <p className="form-error" role="alert">{formError}</p>}
+          <div className="form-field">
+            <label htmlFor="product-name">
               পণ্যের নাম *
             </label>
-            <InputText
+            <InputText id="product-name"
               value={currentProduct.name}
               onChange={(e) =>
                 setCurrentProduct({ ...currentProduct, name: e.target.value })
@@ -385,11 +352,11 @@ const Products = () => {
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+          <div className="form-field">
+            <label htmlFor="product-category">
               ক্যাটাগরি *
             </label>
-            <Dropdown
+            <Dropdown inputId="product-category"
               value={currentProduct.category}
               onChange={(e) =>
                 setCurrentProduct({ ...currentProduct, category: e.value })
@@ -400,12 +367,12 @@ const Products = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+          <div className="field-grid">
+            <div className="form-field">
+              <label htmlFor="product-cartons">
                 মোট কার্টন *
               </label>
-              <InputText
+              <InputText id="product-cartons"
                 type="number"
                 value={currentProduct.totalCartons}
                 onChange={(e) =>
@@ -419,11 +386,11 @@ const Products = () => {
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+            <div className="form-field">
+              <label htmlFor="product-pieces">
                 প্রতি কার্টনে পিস *
               </label>
-              <InputText
+              <InputText id="product-pieces"
                 type="number"
                 value={currentProduct.piecesPerCarton}
                 onChange={(e) =>
@@ -438,11 +405,11 @@ const Products = () => {
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+          <div className="form-field">
+            <label htmlFor="product-price">
               প্রতি কার্টনের দাম (৳) *
             </label>
-            <InputText
+            <InputText id="product-price"
               type="number"
               value={currentProduct.pricePerCarton}
               onChange={(e) =>
@@ -495,7 +462,7 @@ const Products = () => {
                 </div>
               </div>
             )}
-        </div>
+        </form>
       </Dialog>
     </div>
   );

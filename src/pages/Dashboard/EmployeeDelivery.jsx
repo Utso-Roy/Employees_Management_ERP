@@ -1,9 +1,13 @@
-import React, { useState } from 'react';
-import { Search, Plus, Edit2, Trash2, User, Package, Calendar, TrendingUp, Printer, Filter } from 'lucide-react';
+import { useState } from 'react';
+import { Dialog } from 'primereact/dialog';
+import { toast } from 'react-toastify';
+import { FormField, MetricCard, PageHeader, TableRegion } from '../../Components/Presentation';
+import { Search, Plus, Edit2, Trash2, User, Package, TrendingUp, Printer, Filter } from 'lucide-react';
 
 const EmployeeDelivery = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  const [formError, setFormError] = useState("");
   const [showDialog, setShowDialog] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [filterBoy, setFilterBoy] = useState('all');
@@ -82,7 +86,7 @@ const EmployeeDelivery = () => {
   // Add/Edit Delivery
   const handleSaveDelivery = () => {
     if (!currentDelivery.boyId || !currentDelivery.productId || !currentDelivery.cartons) {
-      alert('সব তথ্য পূরণ করুন!');
+      setFormError('সব তথ্য পূরণ করুন!');
       return;
     }
 
@@ -103,7 +107,7 @@ const EmployeeDelivery = () => {
           cartons: parseInt(currentDelivery.cartons)
         } : d
       ));
-      alert('ডেলিভারি আপডেট হয়েছে!');
+      toast.success('ডেলিভারি আপডেট হয়েছে!');
     } else {
       const newDelivery = {
         id: Math.max(...deliveries.map(d => d.id), 0) + 1,
@@ -117,7 +121,7 @@ const EmployeeDelivery = () => {
         pricePerCarton: product.pricePerCarton
       };
       setDeliveries([...deliveries, newDelivery]);
-      alert('নতুন ডেলিভারি যোগ হয়েছে!');
+      toast.success('নতুন ডেলিভারি যোগ হয়েছে!');
     }
 
     setShowDialog(false);
@@ -128,12 +132,13 @@ const EmployeeDelivery = () => {
   const handleDeleteDelivery = (deliveryId) => {
     if (window.confirm('আপনি কি নিশ্চিত এই ডেলিভারিটি মুছে ফেলতে চান?')) {
       setDeliveries(deliveries.filter(d => d.id !== deliveryId));
-      alert('ডেলিভারি মুছে ফেলা হয়েছে!');
+      toast.success('ডেলিভারি মুছে ফেলা হয়েছে!');
     }
   };
 
   // Edit Delivery
   const handleEditDelivery = (delivery) => {
+    setFormError("");
     setCurrentDelivery({
       id: delivery.id,
       boyId: delivery.boyId.toString(),
@@ -146,6 +151,7 @@ const EmployeeDelivery = () => {
 
   // Reset Form
   const resetForm = () => {
+    setFormError("");
     setCurrentDelivery({
       id: null,
       boyId: '',
@@ -155,103 +161,52 @@ const EmployeeDelivery = () => {
     setIsEditing(false);
   };
 
+  const closeDialog = () => {
+    setShowDialog(false);
+    resetForm();
+  };
+
   // Print Function
   const handlePrint = () => {
     window.print();
   };
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-800">দৈনিক ডেলিভারি রেকর্ড</h1>
-          <p className="text-gray-600 mt-1">সকল ডেলিভারি বয়ের পণ্য হিসাব</p>
+    <div lang="bn">
+      <PageHeader title="দৈনিক ডেলিভারি রেকর্ড" description="সকল ডেলিভারি কর্মীর পণ্য হিসাব" actions={
+        <div className="page-actions no-print">
+          <button type="button" className="button secondary" onClick={handlePrint}><Printer size={16} aria-hidden="true" /> প্রিন্ট</button>
+          <button type="button" className="button" onClick={() => { resetForm(); setShowDialog(true); }}><Plus size={16} aria-hidden="true" /> নতুন ডেলিভারি যোগ করুন</button>
         </div>
-        <div className="flex gap-3">
-          <button
-            onClick={handlePrint}
-            className="flex items-center gap-2 bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-semibold shadow-lg transition-colors"
-          >
-            <Printer size={18} />
-            প্রিন্ট
-          </button>
-          <button
-            onClick={() => { resetForm(); setShowDialog(true); }}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold shadow-lg transition-colors"
-          >
-            <Plus size={20} />
-            নতুন ডেলিভারি যোগ করুন
-          </button>
+      } />
+      <div className="metrics-grid">
+        <div className="panel p-4">
+          <FormField id="delivery-date" label="ডেলিভারির তারিখ">
+            <input id="delivery-date" type="date" className="field" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} />
+          </FormField>
         </div>
+        <MetricCard label="ডেলিভারি কর্মী" value={uniqueBoys} icon={<User />} />
+        <MetricCard label="মোট ডেলিভারি" value={totalDeliveries} icon={<Package />} />
+        <MetricCard label="মোট মূল্য" value={"৳" + totalValue.toLocaleString()} icon={<TrendingUp />} tone="success" />
       </div>
-
-      {/* Date Picker & Statistics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        {/* Date Picker Card */}
-        <div className="bg-white p-6 rounded-lg shadow-lg border-2 border-blue-500">
-          <div className="flex items-center justify-between mb-2">
-            <Calendar className="text-blue-600" size={24} />
-            <span className="text-sm text-gray-600">তারিখ নির্বাচন</span>
-          </div>
-          <input
-            type="date"
-            value={selectedDate}
-            onChange={(e) => setSelectedDate(e.target.value)}
-            className="w-full mt-2 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg font-semibold"
-          />
-        </div>
-
-        {/* Statistics Cards */}
-        <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-6 rounded-lg shadow-lg">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-blue-100 text-sm font-medium">ডেলিভারি বয়</p>
-              <p className="text-3xl font-bold mt-2">{uniqueBoys} জন</p>
-            </div>
-            <User size={40} className="text-blue-200" />
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-r from-purple-500 to-purple-600 text-white p-6 rounded-lg shadow-lg">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-purple-100 text-sm font-medium">মোট ডেলিভারি</p>
-              <p className="text-3xl font-bold mt-2">{totalDeliveries}টি</p>
-            </div>
-            <Package size={40} className="text-purple-200" />
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-r from-green-500 to-green-600 text-white p-6 rounded-lg shadow-lg">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-green-100 text-sm font-medium">মোট মূল্য</p>
-              <p className="text-3xl font-bold mt-2">৳{totalValue.toLocaleString()}</p>
-            </div>
-            <TrendingUp size={40} className="text-green-200" />
-          </div>
-        </div>
-      </div>
-
       {/* Filters */}
-      <div className="flex flex-col md:flex-row gap-4 mb-6">
-        <div className="relative flex-1">
+      <div className="table-toolbar no-print">
+        <div className="relative w-full sm:max-w-80">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
           <input
             type="text"
-            placeholder="ডেলিভারি বয় বা পণ্য খুঁজুন..."
+            aria-label="ডেলিভারি কর্মী বা পণ্য খুঁজুন" placeholder="ডেলিভারি কর্মী বা পণ্য খুঁজুন…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="field w-full !pl-10"
           />
         </div>
         <div className="flex items-center gap-2">
           <Filter size={20} className="text-gray-600" />
           <select
-            value={filterBoy}
+            aria-label="ডেলিভারি কর্মী অনুযায়ী ফিল্টার" value={filterBoy}
             onChange={(e) => setFilterBoy(e.target.value)}
-            className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="field"
           >
             <option value="all">সব ডেলিভারি বয়</option>
             {deliveryBoys.map(boy => (
@@ -262,8 +217,10 @@ const EmployeeDelivery = () => {
       </div>
 
       {/* Deliveries Table */}
-      <div className="bg-white rounded-xl shadow-lg overflow-hidden mb-6">
-        <div className="overflow-x-auto">
+      {filteredDeliveries.length > 0 && (
+      <section className="panel mb-5">
+        <h2 className="section-heading panel-padding">ডেলিভারির তালিকা</h2>
+        <TableRegion label="ডেলিভারির তালিকা">
           <table className="w-full">
             <thead className="bg-gray-50 border-b-2 border-gray-200">
               <tr>
@@ -275,7 +232,7 @@ const EmployeeDelivery = () => {
                 <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">মোট পিস</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">দাম/কার্টন</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">মোট দাম</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">অ্যাকশন</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase table-actions">অ্যাকশন</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
@@ -294,21 +251,23 @@ const EmployeeDelivery = () => {
                   <td className="px-4 py-4 whitespace-nowrap text-sm font-semibold text-blue-600">
                     {delivery.cartons * delivery.piecesPerCarton}
                   </td>
-                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">৳{delivery.pricePerCarton.toLocaleString()}</td>
-                  <td className="px-4 py-4 whitespace-nowrap text-sm font-bold text-green-600">
+                  <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900 text-right">৳{delivery.pricePerCarton.toLocaleString()}</td>
+                  <td className="px-4 py-4 whitespace-nowrap text-sm font-bold text-green-700 text-right">
                     ৳{(delivery.cartons * delivery.pricePerCarton).toLocaleString()}
                   </td>
-                  <td className="px-4 py-4 whitespace-nowrap text-sm">
-                    <div className="flex gap-2">
+                  <td className="px-4 py-4 whitespace-nowrap text-sm table-actions">
+                    <div className="flex gap-1">
                       <button
+                        aria-label="ডেলিভারি সম্পাদনা করুন"
                         onClick={() => handleEditDelivery(delivery)}
-                        className="p-2 bg-green-100 hover:bg-green-200 text-green-700 rounded-lg transition-colors"
+                        className="icon-button"
                       >
                         <Edit2 size={16} />
                       </button>
                       <button
+                        aria-label="ডেলিভারি মুছে ফেলুন"
                         onClick={() => handleDeleteDelivery(delivery.id)}
-                        className="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-colors"
+                        className="icon-button !text-red-700"
                       >
                         <Trash2 size={16} />
                       </button>
@@ -320,24 +279,25 @@ const EmployeeDelivery = () => {
             <tfoot className="bg-gray-100 border-t-2 border-gray-300">
               <tr>
                 <td colSpan="7" className="px-4 py-4 text-right text-sm font-bold text-gray-900">সর্বমোট:</td>
-                <td className="px-4 py-4 whitespace-nowrap text-lg font-bold text-green-600">
+                <td className="px-4 py-4 whitespace-nowrap text-lg font-bold text-green-700 text-right">
                   ৳{totalValue.toLocaleString()}
                 </td>
                 <td></td>
               </tr>
             </tfoot>
           </table>
-        </div>
-      </div>
+        </TableRegion>
+      </section>
+      )}
 
       {/* Summary by Delivery Boy */}
       {deliveriesByBoy.length > 0 && (
-        <div className="bg-white rounded-xl shadow-lg p-6">
+        <div className="panel panel-padding">
           <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
             <User size={24} className="text-blue-600" />
             ডেলিভারি বয় অনুযায়ী সামারি
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="metrics-grid !mb-0">
             {deliveriesByBoy.map(boy => (
               <div key={boy.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
                 <div className="flex items-center gap-2 mb-3">
@@ -371,13 +331,13 @@ const EmployeeDelivery = () => {
 
       {/* Empty State */}
       {filteredDeliveries.length === 0 && (
-        <div className="bg-white rounded-lg shadow-lg p-12 text-center">
+        <div className="panel panel-padding text-center">
           <Package size={48} className="mx-auto text-gray-400 mb-4" />
           <h3 className="text-xl font-semibold text-gray-700 mb-2">কোন ডেলিভারি রেকর্ড পাওয়া যায়নি</h3>
           <p className="text-gray-500 mb-4">এই তারিখে কোন ডেলিভারি নেই অথবা ফিল্টার পরিবর্তন করুন</p>
           <button
             onClick={() => { resetForm(); setShowDialog(true); }}
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition-colors"
+            className="button no-print"
           >
             <Plus size={20} />
             নতুন ডেলিভারি যোগ করুন
@@ -385,110 +345,91 @@ const EmployeeDelivery = () => {
         </div>
       )}
 
-      {/* Add/Edit Modal */}
-      {showDialog && (
-        <div className="fixed inset-0 bg-white/50 backdrop-blur-3xl bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            {/* Header */}
-            <div className="flex items-center justify-between p-6 border-b border-gray-200">
-              <h2 className="text-2xl font-bold text-gray-800">
-                {isEditing ? 'ডেলিভারি সম্পাদনা করুন' : 'নতুন ডেলিভারি যোগ করুন'}
-              </h2>
-              <button
-                onClick={() => { setShowDialog(false); resetForm(); }}
-                className="text-gray-400 cursor-pointer hover:text-gray-600"
+      <Dialog
+        header={isEditing ? "ডেলিভারি সম্পাদনা করুন" : "নতুন ডেলিভারি যোগ করুন"}
+        className="workflow-dialog"
+        lang="bn"
+        style={{ width: "36rem" }}
+        modal
+        blockScroll
+        visible={showDialog}
+        onHide={closeDialog}
+        footer={
+          <div className="dialog-actions">
+            <button type="button" className="button secondary" onClick={closeDialog}>বাতিল</button>
+            <button type="submit" className="button" form="delivery-form">{isEditing ? "আপডেট করুন" : "সংরক্ষণ করুন"}</button>
+          </div>
+        }
+      >
+        <form id="delivery-form" className="space-y-4" noValidate onSubmit={(event) => { event.preventDefault(); handleSaveDelivery(); }}>
+          {formError && <p className="form-error" role="alert">{formError}</p>}
+          <div className="field-grid">
+            <div className="form-field">
+              <label htmlFor="delivery-worker">ডেলিভারি বয় *</label>
+              <select id="delivery-worker"
+                value={currentDelivery.boyId}
+                onChange={(e) => setCurrentDelivery({...currentDelivery, boyId: e.target.value})}
+                className="field w-full"
               >
-                ✕
-              </button>
+                <option value="">নির্বাচন করুন</option>
+                {deliveryBoys.map(boy => (
+                  <option key={boy.id} value={boy.id}>{boy.name}</option>
+                ))}
+              </select>
             </div>
 
-            {/* Body */}
-            <div className="p-6 space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">ডেলিভারি বয় *</label>
-                  <select
-                    value={currentDelivery.boyId}
-                    onChange={(e) => setCurrentDelivery({...currentDelivery, boyId: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="">নির্বাচন করুন</option>
-                    {deliveryBoys.map(boy => (
-                      <option key={boy.id} value={boy.id}>{boy.name}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">পণ্য *</label>
-                  <select
-                    value={currentDelivery.productId}
-                    onChange={(e) => setCurrentDelivery({...currentDelivery, productId: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="">নির্বাচন করুন</option>
-                    {products.map(product => (
-                      <option key={product.id} value={product.id}>{product.name}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">কার্টন সংখ্যা *</label>
-                <input
-                  type="number"
-                  value={currentDelivery.cartons}
-                  onChange={(e) => setCurrentDelivery({...currentDelivery, cartons: e.target.value})}
-                  placeholder="যেমন: 5"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-
-              {/* Auto Calculation Preview */}
-              {currentDelivery.productId && currentDelivery.cartons && (
-                <div className="bg-blue-50 p-6 rounded-lg border-2 border-blue-200">
-                  <h4 className="font-semibold text-blue-800 mb-4 text-lg">অটোমেটিক হিসাব:</h4>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-white p-3 rounded-lg">
-                      <p className="text-xs text-gray-600 mb-1">প্রতি কার্টনে পিস</p>
-                      <p className="text-2xl font-bold text-gray-900">{selectedProduct?.piecesPerCarton}</p>
-                    </div>
-                    <div className="bg-white p-3 rounded-lg">
-                      <p className="text-xs text-gray-600 mb-1">মোট পিস</p>
-                      <p className="text-2xl font-bold text-blue-600">{totalPieces}</p>
-                    </div>
-                    <div className="bg-white p-3 rounded-lg">
-                      <p className="text-xs text-gray-600 mb-1">প্রতি কার্টনের দাম</p>
-                      <p className="text-2xl font-bold text-gray-900">৳{selectedProduct?.pricePerCarton}</p>
-                    </div>
-                    <div className="bg-white p-3 rounded-lg">
-                      <p className="text-xs text-gray-600 mb-1">মোট মূল্য</p>
-                      <p className="text-2xl font-bold text-green-600">৳{totalPrice.toLocaleString()}</p>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Footer */}
-            <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200">
-              <button
-                onClick={() => { setShowDialog(false); resetForm(); }}
-                className="px-6 py-2 border cursor-pointer border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+            <div className="form-field">
+              <label htmlFor="delivery-product">পণ্য *</label>
+              <select id="delivery-product"
+                value={currentDelivery.productId}
+                onChange={(e) => setCurrentDelivery({...currentDelivery, productId: e.target.value})}
+                className="field w-full"
               >
-                বাতিল
-              </button>
-              <button
-                onClick={handleSaveDelivery}
-                className="px-6 py-2 bg-blue-600 hover:bg-blue-700 cursor-pointer text-white rounded-lg font-semibold transition-colors"
-              >
-                {isEditing ? 'আপডেট করুন' : 'সংরক্ষণ করুন'}
-              </button>
+                <option value="">নির্বাচন করুন</option>
+                {products.map(product => (
+                  <option key={product.id} value={product.id}>{product.name}</option>
+                ))}
+              </select>
             </div>
           </div>
-        </div>
-      )}
+
+          <div className="form-field">
+            <label htmlFor="delivery-cartons">কার্টন সংখ্যা *</label>
+            <input id="delivery-cartons"
+              type="number"
+              value={currentDelivery.cartons}
+              onChange={(e) => setCurrentDelivery({...currentDelivery, cartons: e.target.value})}
+              placeholder="যেমন: 5"
+              className="field w-full"
+            />
+          </div>
+
+          {/* Auto Calculation Preview */}
+          {currentDelivery.productId && currentDelivery.cartons && (
+            <div className="rounded-xl border border-indigo-100 bg-indigo-50 p-4">
+              <h4 className="section-heading mb-3">অটোমেটিক হিসাব:</h4>
+              <div className="field-grid">
+                <div className="bg-white p-3 rounded-lg">
+                  <p className="text-xs text-gray-600 mb-1">প্রতি কার্টনে পিস</p>
+                  <p className="text-2xl font-bold text-gray-900">{selectedProduct?.piecesPerCarton}</p>
+                </div>
+                <div className="bg-white p-3 rounded-lg">
+                  <p className="text-xs text-gray-600 mb-1">মোট পিস</p>
+                  <p className="text-2xl font-bold text-blue-600">{totalPieces}</p>
+                </div>
+                <div className="bg-white p-3 rounded-lg">
+                  <p className="text-xs text-gray-600 mb-1">প্রতি কার্টনের দাম</p>
+                  <p className="text-2xl font-bold text-gray-900">৳{selectedProduct?.pricePerCarton}</p>
+                </div>
+                <div className="bg-white p-3 rounded-lg">
+                  <p className="text-xs text-gray-600 mb-1">মোট মূল্য</p>
+                  <p className="text-2xl font-bold text-green-600">৳{totalPrice.toLocaleString()}</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </form>
+      </Dialog>
     </div>
   );
 };

@@ -1,14 +1,7 @@
-import React from "react";
-import { FadeLoader } from "react-spinners";
-
-const Loading = () => {
+export default function Loading() {
   return (
-    <div
-      className="flex items-center justify-center h-screen"
-    >
-      <FadeLoader color="#6679E0" />
+    <div className="grid min-h-40 place-items-center text-sm font-medium text-slate-600" role="status">
+      Loading…
     </div>
   );
-};
-
-export default Loading;
+}

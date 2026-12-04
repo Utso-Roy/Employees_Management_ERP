@@ -1,21 +1,108 @@
-import React from 'react';
-import Sidebar from '../Components/Sidebar/Sidebar';
-import { Outlet } from 'react-router';
+import { useContext, useEffect, useRef, useState } from "react";
+import { Link, Outlet, useLocation, useNavigate } from "react-router";
+import { LogOut, Menu, UserRound, X } from "lucide-react";
+import { toast } from "react-toastify";
+import Sidebar, { Brand } from "../Components/Sidebar/Sidebar";
+import { AuthContext } from "../context/AuthContext";
 
-const DashboardLayout = () => {
-    return (
-        <div>
-            <div className="flex h-screen">
-      {/* Sidebar fixed on left */}
-      <Sidebar />
+export default function DashboardLayout() {
+  const { logOut, setUser } = useContext(AuthContext);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const drawer = useRef(null);
+  const menuTrigger = useRef(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
-      {/* Main content area */}
-      <div className="flex-1 overflow-y-auto bg-gray-50 p-6">
-        <Outlet />
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const closeAtDesktop = (event) => {
+      if (event.matches) drawer.current?.close();
+    };
+    desktop.addEventListener("change", closeAtDesktop);
+    return () => desktop.removeEventListener("change", closeAtDesktop);
+  }, []);
+
+  useEffect(() => {
+    drawer.current?.close();
+  }, [pathname]);
+//test
+  async function handleLogout() {
+    try {
+      await logOut();
+      setUser(null);
+      toast.success("Logged out successfully");
+      navigate("/");
+    } catch (error) {
+      toast.error("Logout failed: " + error.message);
+    }
+  }
+
+  return (
+    <div className="dashboard-shell">
+      <a href="#main-content" className="skip-link">Skip to content</a>
+      <aside className="desktop-sidebar">
+        <Brand to="/dashboard" />
+        <Sidebar />
+      </aside>
+
+      <div className="dashboard-workspace">
+        <header className="workspace-header">
+          <div className="flex min-w-0 items-center gap-2">
+            <button
+              ref={menuTrigger}
+              type="button"
+              className="icon-button mobile-menu"
+              aria-label="Open navigation"
+              aria-haspopup="dialog"
+              aria-controls="mobile-navigation"
+              aria-expanded={drawerOpen}
+              onClick={() => {
+                drawer.current.showModal();
+                setDrawerOpen(true);
+              }}
+            >
+              <Menu size={22} aria-hidden="true" />
+            </button>
+            <span className="workspace-name">Store workspace</span>
+            <span className="mobile-brand"><Brand to="/dashboard" /></span>
+          </div>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <Link className="icon-button" to="/dashboard/profile" aria-label="Profile" title="Profile">
+              <UserRound size={19} aria-hidden="true" />
+            </Link>
+            <button type="button" className="icon-button" onClick={handleLogout} aria-label="Log out" title="Log out">
+              <LogOut size={19} aria-hidden="true" />
+            </button>
+          </div>
+        </header>
+        <main id="main-content" tabIndex={-1} className="dashboard-content">
+          <Outlet />
+        </main>
       </div>
-    </div>
-        </div>
-    );
-};
 
-export default DashboardLayout;
+      <dialog
+        id="mobile-navigation"
+        ref={drawer}
+        className="nav-drawer"
+        aria-label="Store navigation"
+        onClose={() => {
+          setDrawerOpen(false);
+          if (menuTrigger.current?.offsetWidth) menuTrigger.current.focus();
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) drawer.current.close();
+        }}
+      >
+        <div className="drawer-content">
+          <div className="flex items-center justify-between gap-2">
+            <Brand to="/dashboard" onClick={() => drawer.current.close()} />
+            <button type="button" className="icon-button" aria-label="Close navigation" onClick={() => drawer.current.close()}>
+              <X size={22} aria-hidden="true" />
+            </button>
+          </div>
+          <Sidebar onNavigate={() => drawer.current.close()} />
+        </div>
+      </dialog>
+    </div>
+  );
+}

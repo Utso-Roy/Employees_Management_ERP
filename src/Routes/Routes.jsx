@@ -12,7 +12,6 @@ import Sales from "../pages/Dashboard/Sales";
 import Returns from "../pages/Dashboard/Returns";
 import Accounting from "../pages/Dashboard/Accounting";
 import Reports from "../pages/Dashboard/Reports";
-import AddProducts from "../pages/Dashboard/AddProducts";
 
 export const router = createBrowserRouter([
   {

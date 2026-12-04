@@ -1,17 +1,18 @@
-import React, { useState, useRef } from "react";
+import { FormField, PageHeader, TableRegion } from "../../Components/Presentation";
+import React, { useState } from "react";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { Dropdown } from "primereact/dropdown";
-import { Toast } from "primereact/toast";
+import { toast } from "react-toastify";
 
-import { RotateCcw, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 
 const PRODUCTS = ["চাল ২৫কেজি", "চিনি ১কেজি"];
 
 const fmt = (n) => `৳${Number(n).toLocaleString()}`;
 
 const Returns = () => {
-  const toast = useRef(null);
+  const [formError, setFormError] = useState("");
 
   const [data, setData] = useState([]);
 
@@ -27,11 +28,7 @@ const Returns = () => {
 
   const handleAdd = () => {
     if (!form.customer || !form.qty || !form.price) {
-      toast.current.show({
-        severity: "error",
-        summary: "ত্রুটি",
-        detail: "সব তথ্য পূরণ করুন",
-      });
+      setFormError("সব তথ্য পূরণ করুন");
       return;
     }
 
@@ -54,95 +51,101 @@ const Returns = () => {
       price: "",
     });
 
-    toast.current.show({
-      severity: "success",
-      summary: "সফল",
-      detail: "রিটার্ন যোগ হয়েছে",
-    });
+    setFormError("");
+    toast.success("রিটার্ন যোগ হয়েছে");
   };
 
   return (
-    <div className="min-h-screen bg-[#f2f2f2] p-6">
-      <Toast ref={toast} />
+    <div lang="bn">
 
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
-        <RotateCcw className="text-red-500" />
-        <h1 className="text-xl font-bold">পণ্য রিটার্ন ব্যবস্থাপনা</h1>
-      </div>
+      <PageHeader title="পণ্য রিটার্ন ব্যবস্থাপনা" />
 
       {/* Form */}
-      <div className="bg-white p-5 rounded-xl shadow mb-6 grid grid-cols-4 gap-4">
-        <input
-          className="border p-2 rounded"
-          placeholder="গ্রাহকের নাম"
-          value={form.customer}
-          onChange={(e) =>
-            setForm({ ...form, customer: e.target.value })
-          }
-        />
+      <form className="panel panel-padding field-grid transaction-grid mb-5" onSubmit={(event) => { event.preventDefault(); handleAdd(); }}>
+        {formError && <p className="form-error col-span-full" role="alert">{formError}</p>}
+        <FormField id="returns-customer" label="গ্রাহকের নাম">
+          <input id="returns-customer"
+            className="field"
+            value={form.customer}
+            onChange={(e) =>
+              setForm({ ...form, customer: e.target.value })
+            }
+          />
+        </FormField>
 
-        <Dropdown
-          value={form.product}
-          options={PRODUCTS.map((p) => ({ label: p, value: p }))}
-          onChange={(e) =>
-            setForm({ ...form, product: e.value })
-          }
-        />
+        <FormField id="returns-product" label="পণ্য">
+          <Dropdown inputId="returns-product"
+            value={form.product}
+            options={PRODUCTS.map((p) => ({ label: p, value: p }))}
+            onChange={(e) =>
+              setForm({ ...form, product: e.value })
+            }
+          />
+        </FormField>
 
-        <input
-          type="number"
-          className="border p-2 rounded"
-          placeholder="পরিমাণ"
-          value={form.qty}
-          onChange={(e) =>
-            setForm({ ...form, qty: e.target.value })
-          }
-        />
+        <FormField id="returns-qty" label="পরিমাণ">
+          <input id="returns-qty"
+            type="number"
+            step="any"
+            className="field"
+            value={form.qty}
+            onChange={(e) =>
+              setForm({ ...form, qty: e.target.value })
+            }
+          />
+        </FormField>
 
-        <input
-          type="number"
-          className="border p-2 rounded"
-          placeholder="মূল্য"
-          value={form.price}
-          onChange={(e) =>
-            setForm({ ...form, price: e.target.value })
-          }
-        />
+        <FormField id="returns-price" label="মূল্য">
+          <input id="returns-price"
+            type="number"
+            step="any"
+            className="field"
+            value={form.price}
+            onChange={(e) =>
+              setForm({ ...form, price: e.target.value })
+            }
+          />
+        </FormField>
 
-        <div className="col-span-4 flex justify-between items-center">
+        <div className="form-actions col-span-full border-t border-slate-200 pt-3">
           <div className="font-bold text-red-600">
             রিটার্ন মোট: {fmt(total)}
           </div>
 
           <button
-            onClick={handleAdd}
-            className="flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600"
+            type="submit"
+            className="button"
           >
             <Plus size={16} /> রিটার্ন যোগ করুন
           </button>
         </div>
-      </div>
+      </form>
 
       {/* Table */}
-      <div className="bg-white rounded-xl shadow">
-        <DataTable value={data} paginator rows={5}>
-          <Column field="id" header="রিটার্ন আইডি" />
-          <Column field="customer" header="গ্রাহক" />
-          <Column field="product" header="পণ্য" />
-          <Column field="qty" header="পরিমাণ" />
-          <Column field="price" header="মূল্য" />
-          <Column
-            field="total"
-            header="মোট"
-            body={(row) => (
-              <span className="text-red-600 font-bold">
-                {fmt(row.total)}
-              </span>
-            )}
-          />
-          <Column field="date" header="তারিখ" />
-        </DataTable>
+      <div className="panel">
+        <h2 className="section-heading panel-padding">রিটার্নের তালিকা</h2>
+        <TableRegion label="রিটার্নের তালিকা">
+          <DataTable
+            tableStyle={{ minWidth: "620px" }} value={data} paginator rows={5}
+            paginatorTemplate="PrevPageLink PageLinks NextPageLink"
+            emptyMessage="কোন লেনদেন পাওয়া যায়নি">
+            <Column field="id" header="রিটার্ন আইডি" />
+            <Column field="customer" header="গ্রাহক" />
+            <Column field="product" header="পণ্য" />
+            <Column field="qty" className="numeric" header="পরিমাণ" />
+            <Column field="price" className="numeric" header="মূল্য" body={(row) => fmt(row.price)} />
+            <Column
+              field="total" className="numeric"
+              header="মোট"
+              body={(row) => (
+                <span className="text-red-600 font-bold">
+                  {fmt(row.total)}
+                </span>
+              )}
+            />
+            <Column field="date" header="তারিখ" />
+          </DataTable>
+        </TableRegion>
       </div>
     </div>
   );

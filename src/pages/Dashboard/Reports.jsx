@@ -1,5 +1,5 @@
+import { MetricCard, PageHeader, TableRegion } from "../../Components/Presentation";
 import React, { useState } from "react";
-import { Card } from "primereact/card";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 
@@ -11,6 +11,7 @@ import {
   Tooltip,
   ResponsiveContainer,
   CartesianGrid,
+  Legend,
 } from "recharts";
 
 import {
@@ -39,128 +40,84 @@ const Reports = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f2f2f2] p-6">
-      {/* Header */}
-      <h1 className="text-2xl font-bold mb-6">
-        📊 রিপোর্টস ড্যাশবোর্ড
-      </h1>
-
-      {/* Cards */}
-      <div className="grid grid-cols-3 gap-4 mb-6">
-        
-        <Card className="bg-white shadow border-b-2 border-b-green-600 rounded-xl">
-          <div className="flex justify-between items-center">
-            <div>
-              <p className="text-sm text-gray-500">মোট বিক্রয়</p>
-              <h2 className="text-xl font-bold text-green-600">
-                {fmt(sales)}
-              </h2>
-            </div>
-            <TrendingUp className="text-green-500" />
-          </div>
-        </Card>
-
-        <Card className="bg-white shadow border-b-2 border-b-red-600  rounded-xl">
-          <div className="flex justify-between items-center">
-            <div>
-              <p className="text-sm text-gray-500">মোট রিটার্ন</p>
-              <h2 className="text-xl font-bold text-red-600">
-                {fmt(returns)}
-              </h2>
-            </div>
-            <TrendingDown className="text-red-500" />
-          </div>
-        </Card>
-
-        <Card className="bg-white border-b-2 border-b-blue-600 shadow rounded-xl">
-          <div className="flex justify-between items-center">
-            <div>
-              <p className="text-sm text-gray-500">নেট আয়</p>
-              <h2
-                className={`text-xl font-bold ${
-                  net >= 0 ? "text-blue-600" : "text-red-600"
-                }`}
-              >
-                {fmt(net)}
-              </h2>
-            </div>
-            <DollarSign className="text-blue-500" />
-          </div>
-        </Card>
+    <div lang="bn">
+      <PageHeader title="রিপোর্টস ড্যাশবোর্ড" />
+      <div className="metrics-grid">
+        <MetricCard label="মোট বিক্রয়" value={fmt(sales)} icon={<TrendingUp />} tone="success" />
+        <MetricCard label="মোট রিটার্ন" value={fmt(returns)} icon={<TrendingDown />} tone="danger" />
+        <MetricCard label="নেট আয়" value={fmt(net)} icon={<DollarSign />} />
       </div>
 
       {/* Chart */}
-      <Card className="mb-6 shadow rounded-xl bg-gray-900 text-white">
-        <h2 className="font-semibold mb-4 text-gray-400">
+      <section className="panel panel-padding mb-5">
+        <h2 className="section-heading mb-4">
           মাসভিত্তিক রিপোর্ট
         </h2>
 
         <ResponsiveContainer width="100%" height={300}>
-          <BarChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+          <BarChart data={chartData} accessibilityLayer>
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
 
             <XAxis
               dataKey="name"
-              stroke="#9ca3af"
-              tick={{ fill: "#9ca3af", fontSize: 12 }}
+              stroke="#475569"
+              tick={{ fill: "#475569", fontSize: 12 }}
             />
 
-            <YAxis
-              stroke="#9ca3af"
-              tick={{ fill: "#9ca3af", fontSize: 12 }}
+            <YAxis width={40} tickFormatter={(value) => value >= 1000 ? (value / 1000) + "k" : value}
+              stroke="#475569"
+              tick={{ fill: "#475569", fontSize: 12 }}
             />
 
-            <Tooltip
-              contentStyle={{
-                backgroundColor: "#111827",
-                border: "none",
-                borderRadius: "8px",
-                color: "#fff",
-              }}
-              labelStyle={{ color: "#9ca3af" }}
+            <Tooltip formatter={(value) => fmt(value)} />
+            <Legend />
+
+            <Bar
+              dataKey="sales" name="বিক্রয়"
+              fill="#4338ca"
+              radius={[6, 6, 0, 0]}
+              isAnimationActive={false}
             />
 
             <Bar
-              dataKey="sales"
-              fill="#22c55e"
+              dataKey="returns" name="রিটার্ন"
+              fill="#b91c1c"
               radius={[6, 6, 0, 0]}
-              animationDuration={800}
-            />
-
-            <Bar
-              dataKey="returns"
-              fill="#ef4444"
-              radius={[6, 6, 0, 0]}
-              animationDuration={800}
+              isAnimationActive={false}
             />
           </BarChart>
         </ResponsiveContainer>
-      </Card>
+      </section>
 
       {/* Table */}
-      <Card className="shadow rounded-xl">
-        <h2 className="font-semibold mb-4">সাম্প্রতিক লেনদেন</h2>
+      <section className="panel">
+        <h2 className="section-heading panel-padding">সাম্প্রতিক লেনদেন</h2>
 
-        <DataTable value={tableData} paginator rows={5}>
-          <Column field="id" header="আইডি" />
-          <Column field="type" header="ধরণ" />
-          <Column
-            field="amount"
-            header="পরিমাণ"
-            body={(row) => (
-              <span
-                className={`font-bold ${
-                  row.type === "বিক্রয়"
-                    ? "text-green-600"
-                    : "text-red-600"
-                }`}
-              >
-                {fmt(row.amount)}
-              </span>
-            )}
-          />
-        </DataTable>
-      </Card>
+        <TableRegion label="সাম্প্রতিক লেনদেন">
+          <DataTable
+            tableStyle={{ minWidth: "292px" }} value={tableData} paginator rows={5}
+            paginatorTemplate="PrevPageLink PageLinks NextPageLink"
+            emptyMessage="কোন লেনদেন পাওয়া যায়নি">
+            <Column field="id" header="আইডি" />
+            <Column field="type" header="ধরণ" />
+            <Column
+              field="amount" className="numeric"
+              header="পরিমাণ"
+              body={(row) => (
+                <span
+                  className={`font-bold ${
+                    row.type === "বিক্রয়"
+                      ? "text-green-600"
+                      : "text-red-600"
+                  }`}
+          >
+                  {fmt(row.amount)}
+                </span>
+              )}
+            />
+          </DataTable>
+        </TableRegion>
+      </section>
     </div>
   );
 };

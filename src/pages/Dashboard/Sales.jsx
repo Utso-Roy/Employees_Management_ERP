@@ -1,12 +1,12 @@
+import { FormField, PageHeader, TableRegion, StatusBadge } from "../../Components/Presentation";
 import React, { useState, useRef } from "react";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { Dropdown } from "primereact/dropdown";
-import { Toolbar } from "primereact/toolbar";
-import { Toast } from "primereact/toast";
+import { toast } from "react-toastify";
 import { FilterMatchMode } from "primereact/api";
 
-import { ShoppingCart, Plus, Download } from "lucide-react";
+import { Plus, Download } from "lucide-react";
 
 const INITIAL_DATA = [
   {
@@ -30,7 +30,7 @@ const STATUS_OPTS = [
 const fmt = (n) => `৳${Number(n).toLocaleString()}`;
 
 export default function Sales() {
-  const toast = useRef(null);
+  const [formError, setFormError] = useState("");
   const dt = useRef(null);
 
   const [data, setData] = useState(INITIAL_DATA);
@@ -54,11 +54,7 @@ export default function Sales() {
 
   const onSave = () => {
     if (!form.customer || !form.qty || !form.price) {
-      toast.current.show({
-        severity: "error",
-        summary: "ত্রুটি",
-        detail: "সব তথ্য পূরণ করুন",
-      });
+      setFormError("সব তথ্য পূরণ করুন");
       return;
     }
 
@@ -81,93 +77,83 @@ export default function Sales() {
       price: "",
     });
 
-    toast.current.show({
-      severity: "success",
-      summary: "সফল",
-      detail: "নতুন বিক্রয় যুক্ত হয়েছে",
-    });
+    setFormError("");
+    toast.success("নতুন বিক্রয় যুক্ত হয়েছে");
   };
 
   return (
-    <div className="min-h-screen bg-[#f2f2f2] p-6">
-      <Toast ref={toast} />
+    <div lang="bn">
 
-      {/* Header */}
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-3">
-          <ShoppingCart className="text-blue-500" />
-          <h1 className="text-xl font-bold">বিক্রয় ব্যবস্থাপনা</h1>
-        </div>
-
-        <button
-          onClick={() => dt.current.exportCSV()}
-          className="flex items-center gap-2 bg-white border px-4 py-2 rounded-lg shadow hover:bg-gray-100"
-        >
-          <Download size={16} /> রিপোর্ট ডাউনলোড
-        </button>
-      </div>
+      <PageHeader title="বিক্রয় ব্যবস্থাপনা" actions={<button type="button" className="button secondary" onClick={() => dt.current.exportCSV()}><Download size={16} aria-hidden="true" /> রিপোর্ট ডাউনলোড</button>} />
 
       {/* Form */}
-      <div className="bg-white p-5 rounded-xl shadow mb-6 grid grid-cols-4 gap-4">
-        <input
-          className="border p-2 rounded"
-          placeholder="গ্রাহকের নাম"
-          value={form.customer}
-          onChange={(e) =>
-            setForm({ ...form, customer: e.target.value })
-          }
-        />
+      <form className="panel panel-padding field-grid transaction-grid mb-5" onSubmit={(event) => { event.preventDefault(); onSave(); }}>
+        {formError && <p className="form-error col-span-full" role="alert">{formError}</p>}
+        <FormField id="sales-customer" label="গ্রাহকের নাম">
+          <input id="sales-customer"
+            className="field"
+            value={form.customer}
+            onChange={(e) =>
+              setForm({ ...form, customer: e.target.value })
+            }
+          />
+        </FormField>
 
-        <Dropdown
-          value={form.product}
-          options={PRODUCTS.map((p) => ({ label: p, value: p }))}
-          onChange={(e) =>
-            setForm({ ...form, product: e.value })
-          }
-        />
+        <FormField id="sales-product" label="পণ্য">
+          <Dropdown inputId="sales-product"
+            value={form.product}
+            options={PRODUCTS.map((p) => ({ label: p, value: p }))}
+            onChange={(e) =>
+              setForm({ ...form, product: e.value })
+            }
+          />
+        </FormField>
 
-        <input
-          type="number"
-          className="border p-2 rounded"
-          placeholder="পরিমাণ"
-          value={form.qty}
-          onChange={(e) =>
-            setForm({ ...form, qty: e.target.value })
-          }
-        />
+        <FormField id="sales-qty" label="পরিমাণ">
+          <input id="sales-qty"
+            type="number"
+            step="any"
+            className="field"
+            value={form.qty}
+            onChange={(e) =>
+              setForm({ ...form, qty: e.target.value })
+            }
+          />
+        </FormField>
 
-        <input
-          type="number"
-          className="border p-2 rounded"
-          placeholder="মূল্য"
-          value={form.price}
-          onChange={(e) =>
-            setForm({ ...form, price: e.target.value })
-          }
-        />
+        <FormField id="sales-price" label="মূল্য">
+          <input id="sales-price"
+            type="number"
+            step="any"
+            className="field"
+            value={form.price}
+            onChange={(e) =>
+              setForm({ ...form, price: e.target.value })
+            }
+          />
+        </FormField>
 
-        <div className="col-span-4 flex justify-between items-center">
+        <div className="form-actions col-span-full border-t border-slate-200 pt-3">
           <div className="font-bold text-green-600">
             মোট: {fmt(autoTotal)}
           </div>
 
           <button
-            onClick={onSave}
-            className="flex items-center gap-2 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600"
+            type="submit"
+            className="button"
           >
             <Plus size={16} /> বিক্রয় যোগ করুন
           </button>
         </div>
-      </div>
+      </form>
 
       {/* Table */}
-      <div className="bg-white rounded-xl shadow">
-        <Toolbar
-          left={<span className="font-semibold">লেনদেনের তালিকা</span>}
-          right={
-            <div className="flex gap-3">
+      <div className="panel">
+        <div className="table-toolbar panel-padding !mb-0">
+          <h2 className="section-heading">লেনদেনের তালিকা</h2>
+          <div className="flex flex-wrap gap-2">
               <input
-                className="border px-3 py-1 rounded"
+                className="field w-full sm:w-auto" aria-label="লেনদেন খুঁজুন"
                 placeholder="খুঁজুন..."
                 value={globalFilter}
                 onChange={(e) => {
@@ -195,50 +181,46 @@ export default function Sales() {
                     },
                   });
                 }}
-                placeholder="স্ট্যাটাস"
+                aria-label="স্ট্যাটাস" placeholder="স্ট্যাটাস"
               />
-            </div>
-          }
-        />
+          </div>
+        </div>
 
-        <DataTable
-          ref={dt}
-          value={data}
-          paginator
-          rows={5}
-          filters={filters}
-          globalFilterFields={["customer", "product", "id"]}
-        >
-          <Column field="id" header="আইডি" />
-          <Column field="customer" header="গ্রাহক" />
-          <Column field="product" header="পণ্য" />
-          <Column field="qty" header="পরিমাণ" />
-          <Column field="price" header="মূল্য" />
-          <Column
-            field="total"
-            header="মোট"
-            body={(row) => (
-              <span className="font-bold text-green-600">
-                {fmt(row.total)}
-              </span>
-            )}
-          />
-          <Column
-            field="status"
-            header="স্ট্যাটাস"
-            body={(row) => (
-              <span
-                className={`px-2 py-1 rounded text-xs ${
-                  row.status === "পরিশোধিত"
-                    ? "bg-green-100 text-green-600"
-                    : "bg-yellow-100 text-yellow-600"
-                }`}
-              >
-                {row.status}
-              </span>
-            )}
-          />
-        </DataTable>
+        <TableRegion label="বিক্রয়ের তালিকা">
+          <DataTable
+            tableStyle={{ minWidth: "620px" }}
+            ref={dt}
+            value={data}
+            paginator
+            rows={5}
+            paginatorTemplate="PrevPageLink PageLinks NextPageLink"
+            emptyMessage="কোন লেনদেন পাওয়া যায়নি"
+            filters={filters}
+            globalFilterFields={["customer", "product", "id"]}
+          >
+            <Column field="id" header="আইডি" />
+            <Column field="customer" header="গ্রাহক" />
+            <Column field="product" header="পণ্য" />
+            <Column field="qty" className="numeric" header="পরিমাণ" />
+            <Column field="price" className="numeric" header="মূল্য" body={(row) => fmt(row.price)} />
+            <Column
+              field="total" className="numeric"
+              header="মোট"
+              body={(row) => (
+                <span className="font-bold text-green-600">
+                  {fmt(row.total)}
+                </span>
+              )}
+            />
+            <Column
+              field="status"
+              header="স্ট্যাটাস"
+              body={(row) => (
+                <StatusBadge tone={row.status === "পরিশোধিত" ? "success" : "warning"}>{row.status}</StatusBadge>
+              )}
+            />
+          </DataTable>
+        </TableRegion>
       </div>
     </div>
   );

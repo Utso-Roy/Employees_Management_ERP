@@ -44,7 +44,6 @@ const AuthProvider = ({ children }) => {
     return signInWithPopup(auth, provider);
     };
     
-    console.log(user)
 
   const resetPassword = (email) => {
     return sendPasswordResetEmail(auth, email, {

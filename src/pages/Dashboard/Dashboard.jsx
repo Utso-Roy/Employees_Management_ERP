@@ -1,64 +1,29 @@
-import React, { useContext, useState } from "react";
-import { Card } from "primereact/card";
+import { ChartNoAxesCombined, Package, ShoppingCart, Wallet } from "lucide-react";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
-import { InputText } from "primereact/inputtext";
-import { Avatar } from "primereact/avatar";
-import { Badge } from "primereact/badge";
-import { FaBell, FaSearch } from "react-icons/fa";
-import { AuthContext } from "../../context/AuthContext";
-import { Link, useNavigate } from "react-router";
-import { toast } from "react-toastify";
-
+import { MetricCard, PageHeader, StatusBadge, TableRegion } from "../../Components/Presentation";
 
 const Dashboard = () => {
-
-
-  const { user,logOut,setUser } = useContext(AuthContext)
-  const navigate = useNavigate()
-  
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-
-  const handleToggleDropdown = () => {
-    setIsDropdownOpen(!isDropdownOpen);
-  };
-
-  const handleLogout = () => {
- logOut()
-      .then(() => {
-        setUser(null);
-        toast.success("Logged out successfully");
-        navigate('/')
-      })
-      .catch((error) => {
-        toast.error("Logout failed: " + error.message);
-      });
-
-  };
   const summary = [
     {
       title: "Total Products",
       value: "1,245",
-      color: "from-emerald-400 to-green-600",
-      icon: "pi pi-box",
+      icon: Package,
     },
     {
       title: "Total Sales",
       value: "$12,450",
-      color: "from-blue-400 to-indigo-600",
-      icon: "pi pi-shopping-cart",
+      icon: ShoppingCart,
     },
     {
       title: "Total Expenses",
       value: "$8,320",
-      color: "from-rose-400 to-red-600",
-      icon: "pi pi-wallet",
+      icon: Wallet,
     },
     {
       title: "Net Profit",
       value: "$4,130",
-      color: "from-amber-400 to-yellow-600",
-      icon: "pi pi-chart-line",
+      icon: ChartNoAxesCombined,
     },
   ];
 
@@ -97,108 +62,30 @@ const Dashboard = () => {
     },
   ];
 
-  console.log(user)
-
-  const statusBodyTemplate = (rowData) => (
-    <Badge
-      value={rowData.status}
-      severity={rowData.status === "Completed" ? "success" : "warning"}
-    />
-  );
-
   return (
-    <div className=" bg-gradient-to-br from-slate-50 to-slate-200 relative">
-      {/* Header */}
-      <header className="flex items-center sticky top-0 z-50 justify-between bg-white/80 backdrop-blur-md shadow-lg px-6 py-4 rounded-xl mb-6">
-      <div className="flex items-center gap-3">
-        <FaSearch className="text-gray-500" />
-        <InputText
-          placeholder="Search..."
-          className="border-none bg-transparent outline-none focus:ring-0"
-        />
+    <div>
+      <PageHeader title="Store overview" description="Review inventory, sales, and recent transactions." />
+      <div className="metrics-grid">
+        {summary.map(({ title, value, icon }) => {
+          const Icon = icon;
+          return <MetricCard key={title} label={title} value={value} icon={<Icon />} />;
+        })}
       </div>
-
-      {/*  Notification + Avatar */}
-      <div className="relative flex items-center gap-4">
-        <FaBell className="text-gray-600 text-xl cursor-pointer" />
-
-        {/*  Avatar */}
-        <div className="relative">
-          <div
-            className="cursor-pointer"
-            onClick={handleToggleDropdown}
-          >
-            <Avatar
-              size="large"
-              image={user?.photoURL || 'https://i.ibb.co.com/XPkbcLt/photo.png'}
-              shape="circle"
-            />
-          </div>
-
-          {/* Dropdown Menu */}
-          {isDropdownOpen && (
-            <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-100">
-              <ul className="py-2 text-gray-700">
-                  <Link to='/dashboard/profile'>
-                  
-                   <li className="px-4 py-2 hover:bg-gray-100 cursor-pointer">
-                  Profile
-                </li>
-                  </Link>
-                <li className="px-4 py-2 hover:bg-gray-100 cursor-pointer">
-                  Settings
-                </li>
-                <li
-                  className="px-4 py-2 hover:bg-red-100 text-red-600 cursor-pointer"
-                  onClick={handleLogout}
-                >
-                  Logout
-                </li>
-              </ul>
-            </div>
-          )}
-        </div>
-      </div>
-    </header>
-
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-        {summary.map((item, idx) => (
-          <div
-            key={idx}
-            className={`p-6 rounded-2xl text-white shadow-lg bg-gradient-to-r ${item.color} hover:scale-105 transition-transform duration-300`}
-          >
-            <div className="flex items-center justify-between">
-              <i className={`${item.icon} text-3xl opacity-90`}></i>
-              <p className="text-2xl font-bold">{item.value}</p>
-            </div>
-            <p className="mt-2 text-sm opacity-90">{item.title}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Transaction Table */}
-      <Card title="Recent Transactions" className="rounded-2xl shadow-md">
-        <DataTable
-          value={transactions}
-          paginator
-          rows={5}
-          stripedRows
-          responsiveLayout="scroll"
-          className="p-datatable-sm"
-        >
-          <Column field="id" header="#" style={{ width: "5%" }}></Column>
-          <Column field="product" header="Product"></Column>
-          <Column field="type" header="Type"></Column>
-          <Column field="amount" header="Amount"></Column>
-          <Column field="date" header="Date"></Column>
-          <Column
-            field="status"
-            header="Status"
-            body={statusBodyTemplate}
-          ></Column>
-        </DataTable>
-      </Card>
+      <section className="panel">
+        <h2 className="section-heading panel-padding">Recent transactions</h2>
+        <TableRegion label="Recent transactions">
+          <DataTable value={transactions} rows={5} paginator paginatorTemplate="PrevPageLink PageLinks NextPageLink" emptyMessage="No transactions found.">
+            <Column field="id" header="#" />
+            <Column field="product" header="Product" />
+            <Column field="type" header="Type" />
+            <Column field="amount" header="Amount" className="numeric" />
+            <Column field="date" header="Date" />
+            <Column field="status" header="Status" body={(row) => (
+              <StatusBadge tone={row.status === "Completed" ? "success" : "warning"}>{row.status}</StatusBadge>
+            )} />
+          </DataTable>
+        </TableRegion>
+      </section>
     </div>
   );
 };

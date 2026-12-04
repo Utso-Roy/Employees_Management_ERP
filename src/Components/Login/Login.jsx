@@ -1,129 +1,52 @@
-import React, { useContext, useState } from "react";
-import { InputText } from "primereact/inputtext";
-import { Button } from "primereact/button";
+import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
-import { AuthContext } from "../../context/AuthContext";
 import { toast } from "react-toastify";
+import { AuthContext } from "../../context/AuthContext";
+import AuthCard from "../AuthCard";
+import PasswordField from "../PasswordField";
+import { FormField } from "../Presentation";
 
-const Login = () => {
-  const [email, setEmail] = useState(""); 
+export default function Login() {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
+  const [pending, setPending] = useState(false);
   const { signIn } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
+  async function handleLogin(event) {
+    event.preventDefault();
     setError("");
-
     if (!email || !password) {
-      setError("Please enter both email and password!");
+      setError("Enter both your email address and password.");
       return;
     }
 
-    setLoading(true);
-
+    setPending(true);
     try {
-       await signIn(email, password);
-
-      toast.success("Login successful!");
+      await signIn(email, password);
+      toast.success("Logged in successfully");
       navigate("/dashboard");
-    } catch (err) {
-      console.error(err);
-      setError(err.message);
-      toast.error("Login failed!");
+    } catch (error) {
+      const invalidCredentials = ["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found"].includes(error.code);
+      setError(invalidCredentials ? "The email address or password is incorrect." : "Could not log in. Please try again.");
     } finally {
-      setLoading(false);
+      setPending(false);
     }
-  };
+  }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-blue-50 to-indigo-50 px-4">
-      <div className="bg-white shadow-xl rounded-2xl p-8 sm:p-10 w-full max-w-md">
-        {/* Logo */}
-        <div className="flex justify-center mb-6">
-          <img
-            src="https://i.ibb.co.com/GQtN1zh9/Tuntun-Store-Hold-Seller-Logo.png"
-            alt="Tuntun Store"
-            className="h-16 w-16 sm:h-20 sm:w-20 object-contain"
-          />
-
-        </div>
-
-        {/* Heading */}
-        <h2 className="text-2xl sm:text-3xl font-bold text-center text-gray-800 mb-4 sm:mb-6">
-          Welcome Back
-        </h2>
-        <p className="text-center text-gray-500 mb-4 sm:mb-6 text-sm sm:text-base">
-          Login to access your store account
-        </p>
-
-        {/* Error Message */}
-        {error && <p className="text-red-500 text-center mb-4">{error}</p>}
-
-        {/* Login Form */}
-        <form
-          onSubmit={handleLogin}
-          className="flex flex-col gap-4 sm:gap-6 w-full py-4 px-5"
-        >
-          {/* Email Field */}
-          <InputText
-            name="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email Address"
-            className="w-full border border-gray-300 rounded-lg px-3 py-3 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
-          />
-
-          {/* Password Field */}
-          <div className="relative w-full">
-            <InputText
-              value={password}
-              type={showPassword ? "text" : "password"}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
-              className="w-full border border-gray-300 rounded-lg px-3 py-3 pr-10 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
-            />
-            <span
-              className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer text-gray-500"
-              onClick={() => setShowPassword(!showPassword)}
-            >
-              {showPassword ? <FaEyeSlash /> : <FaEye />}
-            </span>
-          </div>
-
-          {/* Login Button */}
-          <Button
-            type="submit"
-            label={loading ? "Logging in..." : "Login"}
-            icon="pi pi-sign-in"
-            className="p-button-rounded !bg-[#6679E0] w-full py-3 text-lg font-semibold mt-2"
-            disabled={loading}
-          />
-
-          {/* Links */}
-          <div className="flex flex-col sm:flex-row justify-between text-sm text-gray-500 mt-2 gap-2 sm:gap-0">
-            <a
-              href="#"
-              className="hover:text-indigo-500 transition text-center sm:text-left"
-            >
-              Forgot Password?
-            </a>
-            <Link
-              to="/register"
-              className="hover:text-indigo-500 transition text-center sm:text-right cursor-pointer"
-            >
-              Create Account
-            </Link>
-          </div>
-        </form>
-      </div>
-    </div>
+    <AuthCard title="Welcome back" description="Log in to manage your store." error={error}>
+      <form onSubmit={handleLogin} aria-busy={pending}>
+        <FormField id="login-email" label="Email address">
+          <input id="login-email" className="field" name="email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} />
+        </FormField>
+        <PasswordField id="login-password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+        <button className="button" type="submit" disabled={pending}>{pending ? "Logging in…" : "Log in"}</button>
+      </form>
+      <p className="mt-5 text-sm text-slate-600">
+        Need an account? <Link className="auth-link" to="/register">Create an account</Link>
+      </p>
+    </AuthCard>
   );
-};
-
-export default Login;
+}
