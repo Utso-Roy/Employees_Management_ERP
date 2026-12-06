@@ -1,3 +1,4 @@
+// src/Auth/AuthProvider.jsx
 import React, { useEffect, useState } from "react";
 import {
   createUserWithEmailAndPassword,
@@ -35,7 +36,6 @@ const AuthProvider = ({ children }) => {
   }, []);
 
   const logOut = () => {
-    setLoading(true);
     return signOut(auth);
   };
   const provider = new GoogleAuthProvider();

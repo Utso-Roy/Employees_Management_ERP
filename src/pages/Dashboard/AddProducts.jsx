@@ -1,3 +1,5 @@
+// src/pages/Dashboard/AddProducts.jsx
+import { ShoppingCart, Tag, List, Box, Copy, Banknote, CircleCheck, Info } from 'lucide-react';
 import React, { useState } from "react";
 import { InputText } from "primereact/inputtext";
 import { InputNumber } from "primereact/inputnumber";
@@ -34,7 +36,7 @@ const AddProducts = () => {
         {/* Header */}
         <div className="text-center mb-8">
           <div className="inline-block p-3 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl mb-4">
-            <i className="pi pi-shopping-cart text-white text-4xl"></i>
+            <ShoppingCart className="text-white text-4xl inline-block" aria-hidden="true" />
           </div>
           <h1 className="text-4xl font-bold text-gray-800 mb-2">
             পণ্য যোগ করুন
@@ -47,7 +49,7 @@ const AddProducts = () => {
           {/* Product Name */}
           <div className="flex flex-col">
             <label className="mb-2 text-gray-700 font-semibold flex items-center">
-              <i className="pi pi-tag mr-2 text-blue-500"></i>
+              <Tag className="mr-2 text-blue-500 inline-block" aria-hidden="true" />
               পণ্যের নাম
             </label>
             <InputText
@@ -61,7 +63,7 @@ const AddProducts = () => {
           {/* Category */}
           <div className="flex flex-col">
             <label className="mb-2 text-gray-700 font-semibold flex items-center">
-              <i className="pi pi-list mr-2 text-blue-500"></i>
+              <List className="mr-2 text-blue-500 inline-block" aria-hidden="true" />
               ক্যাটাগরি
             </label>
             <Dropdown
@@ -76,7 +78,7 @@ const AddProducts = () => {
           {/* Total Cartons */}
           <div className="flex flex-col">
             <label className="mb-2 text-gray-700 font-semibold flex items-center">
-              <i className="pi pi-box mr-2 text-blue-500"></i>
+              <Box className="mr-2 text-blue-500 inline-block" aria-hidden="true" />
               মোট কার্টন
             </label>
             <InputNumber
@@ -91,7 +93,7 @@ const AddProducts = () => {
           {/* Pieces per Carton */}
           <div className="flex flex-col">
             <label className="mb-2 text-gray-700 font-semibold flex items-center">
-              <i className="pi pi-clone mr-2 text-blue-500"></i>
+              <Copy className="mr-2 text-blue-500 inline-block" aria-hidden="true" />
               প্রতি কার্টনে পিস
             </label>
             <InputNumber
@@ -106,7 +108,7 @@ const AddProducts = () => {
           {/* Price per Carton */}
           <div className="flex flex-col md:col-span-2">
             <label className="mb-2 text-gray-700 font-semibold flex items-center">
-              <i className="pi pi-money-bill mr-2 text-blue-500"></i>
+              <Banknote className="mr-2 text-blue-500 inline-block" aria-hidden="true" />
               প্রতি কার্টনের মূল্য
             </label>
             <InputNumber
@@ -126,7 +128,7 @@ const AddProducts = () => {
             <Button
               onClick={handleSubmit}
               label="পণ্য যোগ করুন"
-              icon="pi pi-check-circle"
+              icon={<CircleCheck size={16} aria-hidden="true" />}
               className="w-full !bg-[#6679e0] hover:!from-blue-600 hover:!to-indigo-700 text-white font-bold py-4 rounded-xl transition-all transform hover:scale-[1.02] shadow-lg hover:shadow-xl"
             />
           </div>
@@ -137,7 +139,7 @@ const AddProducts = () => {
         {product.totalCartons && product.piecesPerCarton && (
           <div className="mt-6 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border-2 border-blue-200">
             <p className="text-gray-700 font-semibold text-center">
-              <i className="pi pi-info-circle mr-2 text-blue-500"></i>
+              <Info className="mr-2 text-blue-500 inline-block" aria-hidden="true" />
               মোট পিস: <span className="text-blue-600 text-xl">{product.totalCartons * product.piecesPerCarton}</span>
             </p>
           </div>

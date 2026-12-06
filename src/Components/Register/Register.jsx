@@ -1,8 +1,11 @@
+// src/Components/Register/Register.jsx
+import SEO from '../../Components/common/SEO';
 import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { AuthContext } from "../../context/AuthContext";
 import { toast } from "react-toastify";
 import { updateProfile } from "firebase/auth";
+import { uploadProfileImage } from '../../services/profileUploadService';
 import AuthCard from "../AuthCard";
 import PasswordField from "../PasswordField";
 import { FormField } from "../Presentation";
@@ -44,24 +47,7 @@ const Register = () => {
     setLoading(true);
 
     try {
-      const imageData = new FormData();
-      imageData.append("image", image);
-
-      const res = await fetch(
-        `https://api.imgbb.com/1/upload?key=a2bba992df1aac5264ec036018c2438b`,
-        {
-          method: "POST",
-          body: imageData,
-        }
-      );
-
-      const imgData = await res.json();
-
-      if (!imgData.success) {
-        throw new Error("Image upload failed!");
-      }
-
-      const imageURL = imgData.data.url;
+      const imageURL = await uploadProfileImage(image);
 
       const userCredential = await signUp(email, password);
       const currentUser = userCredential.user;
@@ -82,6 +68,7 @@ const Register = () => {
 
   return (
     <AuthCard title="Create your account" description="Set up your Employee Management profile." error={error}>
+      <SEO title="Create an account" description="Create an account for the PeopleOps HR workspace." path="/register" privatePage={false} />
       <form onSubmit={handleRegister} aria-busy={loading}>
         <FormField id="register-name" label="Full name">
           <input className="field" id="register-name" name="name" autoComplete="name" value={formData.name} onChange={handleChange} />
@@ -96,7 +83,7 @@ const Register = () => {
         <button className="button" type="submit" disabled={loading}>{loading ? "Creating account…" : "Create account"}</button>
       </form>
       <p className="mt-5 text-sm text-slate-600">
-        Already have an account? <Link className="auth-link" to="/">Log in</Link>
+        Already have an account? <Link className="auth-link" to="/login">Log in</Link>
       </p>
     </AuthCard>
   );

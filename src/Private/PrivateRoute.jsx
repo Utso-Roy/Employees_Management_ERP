@@ -1,28 +1,15 @@
+// src/Private/PrivateRoute.jsx
+import { useContext } from "react";
+import { Navigate, useLocation } from "react-router";
+import { AuthContext } from "../context/AuthContext";
+import PageSkeleton from "../Components/common/PageSkeleton";
+import SEO from "../Components/common/SEO";
 
-import React, { useContext } from 'react';
-import { AuthContext } from '../../Context/AuthContext';
-import { Navigate, useLocation } from 'react-router';
-import Loading from '../Loading/Loading';
-
-const PrivateRoute = ({children}) => {
-
-    const { user,loading } = useContext(AuthContext)
-
-
+export default function PrivateRoute({ children }) {
+  const { user, loading } = useContext(AuthContext);
   const location = useLocation();
 
-  if (loading) {
-    return <Loading />;
-  }
-
-  if (user && user?.email) {
-    return children;
-  }
-
+  if (loading) return <><SEO title="Loading" description="Loading your HR workspace." /><PageSkeleton /></>;
+  if (user) return children;
   return <Navigate to="/login" state={{ from: location }} replace />;
-};
-
-
-
-
-export default PrivateRoute;
+}

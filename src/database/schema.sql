@@ -1,0 +1,218 @@
+-- PeopleOps draft MySQL 8.0.16+ schema. All SQL is commented and will do nothing if run as-is.
+-- বাংলা: এই ফাইলে ভবিষ্যৎ database-এর টেবিল ও তাদের সম্পর্ক বোঝানো হয়েছে।
+-- 
+-- Creation order (parents first)
+-- 1. users, departments, leave_types
+-- 2. designations
+-- 3. employees
+-- 4. attendance, leave_balances, leave_requests, payroll, tasks, performance_reviews
+-- 
+-- Every primary key is an internal stable ID. employee_code is the separate visible identifier.
+-- Foreign keys prevent orphaned records. Archive employees with deleted_at so history remains readable.
+-- Composite indexes start with the fields usually used first in filters. The unique attendance index also supports upsert.
+-- Store date-only values without a timezone. Store account and decision timestamps in UTC.
+-- Use decimal columns for amounts and leave days. Joined names and summary counts are produced by queries.
+-- Apply leave approvals and changes to leave_balances in one transaction. Handle any cross-year days per year.
+-- Dashboard summary and report series are derived from these tables. Optional custom report presets or
+-- manual activity rows can be stored as separate tables later. The current UI only reads built-in reports and activity.
+-- 
+-- users
+-- Stores sign-in accounts and access roles. An account may have a Firebase identity or a backend password hash.
+-- Frontend: Login, Registration, Profile, and authorization for every dashboard page.
+-- Relations: employees.user_id, leave_requests.approved_by, and performance_reviews.reviewer_id can reference an account.
+-- CREATE TABLE users (
+--   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, -- Stable account ID.
+--   name VARCHAR(150) NOT NULL, -- Display name.
+--   email VARCHAR(254) NOT NULL UNIQUE, -- Unique normalized login email.
+--   password_hash VARCHAR(255) NULL, -- Password hash when the backend manages sign-in.
+--   firebase_uid VARCHAR(128) NULL UNIQUE, -- Firebase UID when Firebase handles sign-in.
+--   role ENUM('admin','hr','manager','employee') NOT NULL DEFAULT 'employee', -- Role assigned by the server.
+--   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, -- Creation timestamp in UTC.
+--   CHECK (password_hash IS NOT NULL OR firebase_uid IS NOT NULL) -- Require an authentication identity.
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+-- 
+-- departments
+-- Stores the department names used for organization and filters.
+-- Frontend: Overview, Employees, Attendance, Leaves, Payroll, Tasks, and Reports.
+-- Relations: A department can have many designations and employees.
+-- CREATE TABLE departments (
+--   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, -- Stable department ID.
+--   name VARCHAR(120) NOT NULL UNIQUE, -- Department displayed in filters.
+--   description VARCHAR(500) NULL -- Optional explanation of what the department does.
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+-- 
+-- designations
+-- Stores job titles within each department, such as Frontend Engineer in Engineering.
+-- Frontend: Employees and Overview.
+-- Relations: Each designation belongs to a department. Employees point to the designation and its department.
+-- CREATE TABLE designations (
+--   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, -- Stable job title ID.
+--   title VARCHAR(150) NOT NULL, -- Job title displayed in the employee directory.
+--   department_id BIGINT UNSIGNED NOT NULL, -- Department that owns the title.
+--   UNIQUE KEY uq_designation_title (department_id, title), -- Avoid duplicate job titles within a department.
+--   UNIQUE KEY uq_designation_department (id, department_id), -- Supports an employee foreign key that checks both title and department.
+--   FOREIGN KEY (department_id) REFERENCES departments(id) -- Require an existing department.
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+-- 
+-- employees
+-- Stores the employee directory, contact details, and employment information.
+-- Frontend: Employees, Overview, Attendance, Leaves, Payroll, Tasks, and Reports.
+-- Relations: Each employee links to a department and designation and may link to a login account. HR history links back to this row.
+-- CREATE TABLE employees (
+--   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, -- Stable database ID used by related tables.
+--   user_id BIGINT UNSIGNED NULL UNIQUE, -- Optional link to the employee's login.
+--   employee_code VARCHAR(32) NOT NULL UNIQUE, -- Human-readable employee code such as EMP-001.
+--   name VARCHAR(150) NOT NULL, -- Full name.
+--   email VARCHAR(254) NOT NULL UNIQUE, -- Work email address.
+--   phone VARCHAR(40) NOT NULL, -- Work or contact number with formatting preserved.
+--   department_id BIGINT UNSIGNED NOT NULL, -- Employee's current department.
+--   designation_id BIGINT UNSIGNED NOT NULL, -- Employee's job title in that department.
+--   join_date DATE NOT NULL, -- First employment date in YYYY-MM-DD format.
+--   salary DECIMAL(12,2) NOT NULL CHECK (salary >= 0), -- Annual base salary in USD for the current frontend.
+--   status ENUM('active','on_leave','inactive') NOT NULL DEFAULT 'active', -- Current employment status.
+--   photo_url VARCHAR(2048) NULL, -- Optional profile photo URL.
+--   address VARCHAR(500) NULL, -- Optional postal or contact address.
+--   location VARCHAR(150) NULL, -- Office location or Remote, matching the drawer.
+--   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, -- Creation timestamp in UTC.
+--   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, -- Most recent change in UTC.
+--   deleted_at DATETIME NULL, -- Archive marker so a directory removal keeps existing HR history.
+--   KEY ix_employee_department_status (department_id, status), -- Support department and status filters.
+--   KEY ix_employee_join_date (join_date), -- Find new hires.
+--   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL, -- Keep the employment record if a login is removed.
+--   FOREIGN KEY (department_id) REFERENCES departments(id), -- Require an existing department.
+--   FOREIGN KEY (designation_id, department_id) REFERENCES designations(id, department_id) -- Keep the job title and department consistent.
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+-- 
+-- attendance
+-- Stores up to one daily check-in record per employee.
+-- Frontend: Attendance, Overview, Reports, and the Employees details drawer.
+-- Relations: employee_id points to employees. The date and employee ID together identify the day to mark.
+-- CREATE TABLE attendance (
+--   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, -- Stable attendance row ID.
+--   employee_id BIGINT UNSIGNED NOT NULL, -- Employee whose time was recorded.
+--   date DATE NOT NULL, -- Workday in the organization's calendar.
+--   check_in TIME NULL, -- Local check-in time or NULL when absent.
+--   check_out TIME NULL, -- Local check-out time or NULL before checkout.
+--   work_hours DECIMAL(5,2) NOT NULL DEFAULT 0 CHECK (work_hours >= 0), -- Calculated duration in hours.
+--   status ENUM('present','late','absent','half_day') NOT NULL, -- Attendance classification.
+--   UNIQUE KEY uq_attendance_employee_date (employee_id, date), -- Prevents duplicate daily records and supports marking attendance.
+--   KEY ix_attendance_date_status (date, status), -- Supports daily and monthly reports.
+--   FOREIGN KEY (employee_id) REFERENCES employees(id) -- Require an employee and preserve attendance history.
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+-- 
+-- leave_types
+-- Stores possible leave categories and their default annual allowances.
+-- Frontend: Leave Management and Reports.
+-- Relations: Leave requests and leave balances reference a leave type.
+-- CREATE TABLE leave_types (
+--   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, -- Stable leave category ID.
+--   name VARCHAR(100) NOT NULL UNIQUE, -- Label such as Annual, Sick, Personal, or Parental.
+--   days_per_year DECIMAL(6,2) NULL CHECK (days_per_year >= 0) -- Default entitlement. NULL means the allowance is set by another policy.
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+-- 
+-- leave_balances
+-- Stores the entitlement and used days for one employee, leave type, and year.
+-- Frontend: Leave Management and the Employees details drawer.
+-- Relations: employee_id points to employees and leave_type_id points to leave_types. Approval updates the balance in the same transaction.
+-- CREATE TABLE leave_balances (
+--   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, -- Stable balance row ID.
+--   employee_id BIGINT UNSIGNED NOT NULL, -- Employee who owns the balance.
+--   leave_type_id BIGINT UNSIGNED NOT NULL, -- Category of leave.
+--   year SMALLINT UNSIGNED NOT NULL, -- Calendar year the balance belongs to.
+--   total_days DECIMAL(6,2) NOT NULL CHECK (total_days >= 0), -- Allocated days for the year.
+--   used_days DECIMAL(6,2) NOT NULL DEFAULT 0 CHECK (used_days >= 0), -- Approved days charged so far.
+--   UNIQUE KEY uq_leave_balance (employee_id, leave_type_id, year), -- One balance per employee, category, and year.
+--   KEY ix_leave_balance_year_type (year, leave_type_id), -- Supports team-wide annual balances.
+--   FOREIGN KEY (employee_id) REFERENCES employees(id), -- Require a valid employee.
+--   FOREIGN KEY (leave_type_id) REFERENCES leave_types(id) -- Require a valid leave category.
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+-- 
+-- leave_requests
+-- Stores employee leave dates and their approval or rejection state.
+-- Frontend: Leave Management, Overview, Reports, and the Employees details drawer.
+-- Relations: Links to employees and leave_types. approved_by links to the reviewer in users for either decision.
+-- CREATE TABLE leave_requests (
+--   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, -- Stable request ID.
+--   employee_id BIGINT UNSIGNED NOT NULL, -- Employee requesting leave.
+--   leave_type_id BIGINT UNSIGNED NOT NULL, -- Category of requested leave.
+--   from_date DATE NOT NULL, -- First date of leave, inclusive.
+--   to_date DATE NOT NULL, -- Last date of leave, inclusive.
+--   days DECIMAL(6,2) NOT NULL CHECK (days > 0), -- Number of leave days under the applicable policy.
+--   reason VARCHAR(500) NOT NULL, -- Reason supplied by the employee.
+--   status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending', -- Current decision state.
+--   approved_by BIGINT UNSIGNED NULL, -- Account that approved or rejected the request.
+--   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, -- Submission timestamp in UTC.
+--   CHECK (to_date >= from_date), -- End date must be on or after the start date.
+--   KEY ix_leave_employee_dates (employee_id, from_date, to_date), -- Helps check overlapping requests.
+--   KEY ix_leave_status_dates (status, from_date, to_date), -- Helps the approval queue and date reports.
+--   FOREIGN KEY (employee_id) REFERENCES employees(id), -- Require a valid employee.
+--   FOREIGN KEY (leave_type_id) REFERENCES leave_types(id), -- Require a valid leave category.
+--   FOREIGN KEY (approved_by) REFERENCES users(id) ON DELETE SET NULL -- Keep decisions after reviewer account removal.
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+-- 
+-- payroll
+-- Stores one monthly pay statement per employee and the payment state.
+-- Frontend: Payroll and Reports.
+-- Relations: employee_id points to employees. Month and year identify the pay period.
+-- CREATE TABLE payroll (
+--   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, -- Stable payroll record ID.
+--   employee_id BIGINT UNSIGNED NOT NULL, -- Employee receiving the pay.
+--   month TINYINT UNSIGNED NOT NULL CHECK (month BETWEEN 1 AND 12), -- Calendar month as a number.
+--   year SMALLINT UNSIGNED NOT NULL, -- Calendar year of the pay period.
+--   basic_salary DECIMAL(12,2) NOT NULL CHECK (basic_salary >= 0), -- Base monthly pay.
+--   allowances DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (allowances >= 0), -- Extras added to base pay.
+--   deductions DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (deductions >= 0), -- Amounts withheld.
+--   net_salary DECIMAL(12,2) GENERATED ALWAYS AS (basic_salary + allowances - deductions) STORED, -- Final payout derived from the amounts above.
+--   status ENUM('paid','pending') NOT NULL DEFAULT 'pending', -- Whether payment has been made.
+--   paid_at DATETIME NULL, -- UTC payment timestamp if paid.
+--   UNIQUE KEY uq_payroll_period (employee_id, year, month), -- Prevents duplicate pay statements.
+--   KEY ix_payroll_month_status (year, month, status), -- Supports payroll reports and payout totals.
+--   FOREIGN KEY (employee_id) REFERENCES employees(id) -- Require an employee and preserve pay history.
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+-- 
+-- tasks
+-- Stores work assignments, status, completion progress, and the optional per-task rating.
+-- Frontend: Tasks & Performance, Overview, and Reports.
+-- Relations: assignee_id points to employees. Period-based reviews are stored separately.
+-- CREATE TABLE tasks (
+--   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, -- Stable task ID.
+--   title VARCHAR(150) NOT NULL, -- Short description used in the task table.
+--   description TEXT NULL, -- Optional detailed instructions.
+--   assignee_id BIGINT UNSIGNED NOT NULL, -- Employee assigned to the task.
+--   priority ENUM('low','medium','high') NOT NULL DEFAULT 'medium', -- Work priority.
+--   due_date DATE NOT NULL, -- Deadline.
+--   progress TINYINT UNSIGNED NOT NULL DEFAULT 0 CHECK (progress <= 100), -- Completion percentage from zero to 100.
+--   status ENUM('todo','in_progress','done','blocked') NOT NULL DEFAULT 'todo', -- Work state. Blocked preserves the current frontend option.
+--   rating DECIMAL(2,1) NULL CHECK (rating BETWEEN 1 AND 5), -- Optional rating for this specific task.
+--   KEY ix_tasks_assignee_status (assignee_id, status), -- Find an employee's open work.
+--   KEY ix_tasks_due_status (due_date, status), -- Find overdue tasks and report by due date.
+--   FOREIGN KEY (assignee_id) REFERENCES employees(id) -- Require an employee and preserve task history.
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+-- 
+-- performance_reviews
+-- Stores a reviewer's evaluation for an employee over a named period.
+-- Frontend: Future Tasks & Performance review detail and Reports. The current table displays tasks.rating.
+-- Relations: employee_id points to employees. reviewer_id points to users.
+-- CREATE TABLE performance_reviews (
+--   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, -- Stable review ID.
+--   employee_id BIGINT UNSIGNED NOT NULL, -- Employee being evaluated.
+--   reviewer_id BIGINT UNSIGNED NOT NULL, -- Reviewer account.
+--   period VARCHAR(32) NOT NULL, -- Review interval such as 2026-Q4.
+--   rating DECIMAL(2,1) NOT NULL CHECK (rating BETWEEN 1 AND 5), -- Overall rating for the review period.
+--   comments TEXT NULL, -- Written feedback from the reviewer.
+--   UNIQUE KEY uq_review_period (employee_id, reviewer_id, period), -- One review per employee, reviewer, and period.
+--   KEY ix_reviews_period (period), -- Supports review reporting by period.
+--   FOREIGN KEY (employee_id) REFERENCES employees(id), -- Require a valid employee.
+--   FOREIGN KEY (reviewer_id) REFERENCES users(id) -- Require the reviewer account.
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+-- 
+-- Sample rows. Create the parent department and its designation before inserting an employee.
+-- INSERT INTO departments (name, description) VALUES ('Engineering', 'Builds and maintains products');
+-- SET @engineering_id = LAST_INSERT_ID();
+-- INSERT INTO designations (title, department_id) VALUES ('Frontend Engineer', @engineering_id);
+-- SET @frontend_designation_id = LAST_INSERT_ID();
+-- INSERT INTO employees
+--   (employee_code, name, email, phone, department_id, designation_id, join_date, salary, status, location)
+-- VALUES
+--   ('EMP-001', 'Amelia Chen', 'amelia.chen@example.com', '+1 (202) 555-0100',
+--    @engineering_id, @frontend_designation_id, '2026-10-01', 55000.00, 'active', 'New York');

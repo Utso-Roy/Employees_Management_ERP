@@ -1,3 +1,5 @@
+// src/Error/Error.jsx
+import SEO from '../Components/common/SEO';
 import { ArrowLeft, RotateCw } from "lucide-react";
 import { Link, isRouteErrorResponse, useNavigate, useRouteError } from "react-router";
 
@@ -8,6 +10,7 @@ export default function Error() {
 
   return (
     <main className="auth-shell">
+      <SEO title="Page unavailable" description="The requested page could not be loaded." />
       <section className="auth-card" aria-labelledby="error-title">
         <h1 id="error-title" className="!mt-0">{missing ? "Page not found" : "This page couldn’t load"}</h1>
         <p className="auth-description">

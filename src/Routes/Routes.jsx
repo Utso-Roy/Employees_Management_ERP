@@ -1,75 +1,47 @@
+// src/Routes/Routes.jsx
+import { lazy, Suspense } from "react";
 import { createBrowserRouter } from "react-router";
+import LegacyRedirect from './LegacyRedirect';
 import RootLayout from "../Layout/RootLayout";
 import Error from "../Error/Error";
-import DashboardLayout from "../Layout/DashboardLayout";
-import Dashboard from "../pages/Dashboard/Dashboard";
+import DashboardLayout from "../layouts/DashboardLayout";
 import Login from "../Components/Login/Login";
 import Register from "../Components/Register/Register";
-import Products from "../pages/Dashboard/Products";
 import Profile from "../pages/Profile/Profile";
-import EmployeeDelivery from "../pages/Dashboard/EmployeeDelivery";
-import Sales from "../pages/Dashboard/Sales";
-import Returns from "../pages/Dashboard/Returns";
-import Accounting from "../pages/Dashboard/Accounting";
-import Reports from "../pages/Dashboard/Reports";
+import Landing from "../pages/Landing";
+import NotFound from "../Error/NotFound";
+import PrivateRoute from "../Private/PrivateRoute";
+import SEO from '../Components/common/SEO';
+import PageSkeleton from "../Components/common/PageSkeleton";
+import menu, { dashboardPath } from "../config/menu";
+
+const dashboardRoutes = menu.flatMap(({ path, label, legacy, load }) => {
+  const Page = lazy(load);
+  const loading = <><SEO title={label} description={"Loading " + label.toLowerCase() + "."} /><PageSkeleton /></>;
+  const element = <Suspense key={path} fallback={loading}><Page /></Suspense>;
+  return [
+    path === dashboardPath ? { index: true, element } : { path, element },
+    ...legacy ? [{ path: legacy, element: <LegacyRedirect to={path} /> }] : [],
+  ];
+});
 
 export const router = createBrowserRouter([
   {
-    path: "/",
-    element: <RootLayout />,
-    errorElement: <Error />,
+    path: "/", element: <RootLayout />, errorElement: <Error />,
     children: [
-      {
-        index: true,
-        element: <Login />
-      },
-      {
-        path: "register", 
-        element: <Register />,
-      },
+      { index: true, element: <Landing /> },
+      { path: "login", element: <Login /> },
+      { path: "register", element: <Register /> },
     ],
   },
   {
-    path: "/dashboard",
-    element: <DashboardLayout />,
-    errorElement: <Error />,
+    path: dashboardPath, element: <PrivateRoute><DashboardLayout /></PrivateRoute>, errorElement: <Error />,
     children: [
-      {
-        index: true,
-        element: <Dashboard />,
-      },
-      {
-        path: '/dashboard/products',
-        element: <Products></Products>
-      },
-      {
-        path: '/dashboard/profile',
-        element: <Profile></Profile>
-      },
-      {
-        path: '/dashboard/employeeDelivery',
-        element: <EmployeeDelivery></EmployeeDelivery>
-      },
-      {
-        path: '/dashboard/sales',
-        element: <Sales></Sales>
-      },
-      {
-        path: '/dashboard/returns',
-        element: <Returns></Returns>
-      }
-      ,
-      {
-        path: '/dashboard/accounting',
-        element: <Accounting></Accounting>
-      }
-      ,
-      {
-        path: '/dashboard/reports',
-        element: <Reports></Reports>
-      }
-      
-     
+      ...dashboardRoutes,
+      { path: "products", element: <LegacyRedirect to="/dashboard/employees" /> },
+      { path: "profile", element: <Profile /> },
+      { path: "*", element: <NotFound /> },
     ],
   },
+  { path: "*", element: <main className="auth-shell"><NotFound /></main> },
 ]);
