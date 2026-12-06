@@ -12,7 +12,6 @@ export default function DashboardLayout() {
   const drawer = useRef(null);
   const menuTrigger = useRef(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
-
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 64rem)");
     const closeAtDesktop = (event) => {
@@ -25,7 +24,7 @@ export default function DashboardLayout() {
   useEffect(() => {
     drawer.current?.close();
   }, [pathname]);
-//test
+//test 
   async function handleLogout() {
     try {
       await logOut();

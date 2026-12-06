@@ -1,13 +1,22 @@
-import { Boxes, ChartNoAxesCombined, ClipboardList, LayoutDashboard, RotateCcw, ShoppingCart, Truck, Warehouse } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  CalendarCheck,
+  CalendarOff,
+  Wallet,
+  ClipboardCheck,
+  ChartNoAxesCombined,
+  Warehouse, 
+} from "lucide-react";
 import { Link, NavLink } from "react-router";
 
 const menuItems = [
-  { icon: LayoutDashboard, label: "Overview", path: "/dashboard" },
-  { icon: Boxes, label: "Products", path: "/dashboard/products" },
-  { icon: Truck, label: "Employee Delivery", path: "/dashboard/employeeDelivery" },
-  { icon: ShoppingCart, label: "Sales", path: "/dashboard/sales" },
-  { icon: RotateCcw, label: "Returns / Stock", path: "/dashboard/returns" },
-  { icon: ClipboardList, label: "Accounting", path: "/dashboard/accounting" },
+ { icon: LayoutDashboard, label: "Overview", path: "/dashboard" },
+  { icon: Users, label: "Employees", path: "/dashboard/Products" },
+  { icon: CalendarCheck, label: "Attendance", path: "/dashboard/EmployeeDelivery" },
+  { icon: CalendarOff, label: "Leave Management", path: "/dashboard/Sales" },
+  { icon: Wallet, label: "Payroll", path: "/dashboard/returns" },
+  { icon: ClipboardCheck, label: "Tasks & Performance", path: "/dashboard/accounting" },
   { icon: ChartNoAxesCombined, label: "Reports", path: "/dashboard/reports" },
 ];
 
@@ -15,7 +24,7 @@ export function Brand({ to = "/", onClick }) {
   return (
     <Link to={to} onClick={onClick} className="brand">
       <span className="brand-mark"><Warehouse size={20} aria-hidden="true" /></span>
-      <span>Tuntun Store</span>
+      <span>Employee</span>
     </Link>
   );
 }

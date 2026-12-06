@@ -81,7 +81,7 @@ const Register = () => {
   };
 
   return (
-    <AuthCard title="Create your account" description="Set up your Tuntun Store profile." error={error}>
+    <AuthCard title="Create your account" description="Set up your Employee Management profile." error={error}>
       <form onSubmit={handleRegister} aria-busy={loading}>
         <FormField id="register-name" label="Full name">
           <input className="field" id="register-name" name="name" autoComplete="name" value={formData.name} onChange={handleChange} />
