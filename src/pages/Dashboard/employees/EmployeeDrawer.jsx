@@ -20,10 +20,10 @@ function Detail({ icon, label, children }) {
 export default function EmployeeDrawer({ employee, onClose }) {
   const { present, absent, leaveTaken, leaveRemaining } = employee?.attendance ?? emptyAttendance;
   return (
-    <Sidebar visible={Boolean(employee)} position="right" onHide={onClose} header="Employee details"
+    <Sidebar className="p-5 "  visible={Boolean(employee)} position="right" onHide={onClose} header="Employee details"
       closeIcon={<X size={16} aria-hidden="true" />} style={{ width: "min(100vw, 26rem)" }} blockScroll>
       {employee && (
-        <div className="space-y-6">
+        <div className="space-y-6 ">
           <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
             <EmployeeAvatar name={employee.name} />
             <div className="min-w-0 flex-1 wrap-break-word">

@@ -8,5 +8,5 @@ const colors = {
 };
 
 export default function StatusTag({ status }) {
-  return <Tag value={status} severity={colors[status] || "info"} rounded />;
+  return <Tag className="m-[4px] p-[4px]" value={status} severity={colors[status] || "info"} rounded />;
 }
